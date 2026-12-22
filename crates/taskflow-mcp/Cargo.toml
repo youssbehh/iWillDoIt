@@ -1,0 +1,21 @@
+[package]
+name = "taskflow-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Serveur MCP (stdio) de TaskFlow pour Claude Code"
+
+[[bin]]
+name = "taskflow-mcp"
+path = "src/main.rs"
+
+[dependencies]
+taskflow-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+image.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

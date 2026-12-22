@@ -1,0 +1,32 @@
+[workspace]
+members = ["crates/taskflow-core", "crates/taskflow-mcp", "crates/taskflow-app"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+taskflow-core = { path = "crates/taskflow-core" }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+uuid = { version = "1", features = ["v4"] }
+thiserror = "2"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "webp"] }
+sha2 = "0.11"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+base64 = "0.23"
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+debug = false
+
+[profile.dev.package."*"]
+opt-level = 2
