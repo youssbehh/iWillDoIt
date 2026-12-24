@@ -1,0 +1,465 @@
+import { LineEdit, TextEdit, ComboBox, CheckBox, Button, ScrollView } from "std-widgets.slint";
+import { Theme, Api, Detail } from "types.slint";
+import { ChipView, LinkButton, SectionTitle, TaskLine } from "widgets.slint";
+
+component Field inherits VerticalLayout {
+    in property <string> label;
+    spacing: 4px;
+    Text {
+        text: root.label;
+        font-size: 11px;
+        color: Theme.muted;
+    }
+    @children
+}
+
+component Section inherits VerticalLayout {
+    in property <string> title;
+    in property <string> extra;
+    spacing: 6px;
+    padding-top: 10px;
+    HorizontalLayout {
+        SectionTitle {
+            text: root.title;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.extra;
+            font-size: 11px;
+            color: Theme.muted;
+        }
+    }
+    @children
+}
+
+export component DetailPanel inherits Rectangle {
+    property <int> rev: Api.detail-rev;
+    changed rev => {
+        title-edit.text = Api.detail.title;
+        desc-edit.text = Api.detail.description;
+        due-edit.text = Api.detail.due;
+        time-edit.text = Api.detail.start-time;
+    }
+    background: Theme.panel;
+    border-width: 1px;
+    border-color: Theme.border;
+    FocusScope {
+        key-pressed(event) => {
+            if event.modifiers.control && (event.text == "v" || event.text == "V") {
+                Api.paste-clipboard();
+                return accept;
+            }
+            if event.text == Key.Escape {
+                Api.close-detail();
+                return accept;
+            }
+            return reject;
+        }
+        ScrollView {
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: Api.detail.deleted ? "Dans la corbeille" : "Créée le " + Api.detail.created;
+                        color: Api.detail.deleted ? Theme.danger : Theme.muted;
+                        font-size: 11px;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                    }
+                    LinkButton {
+                        text: "Concentration";
+                        clicked => { Api.focus-task(); }
+                    }
+                    LinkButton {
+                        text: "Fermer ✕";
+                        fg: Theme.muted;
+                        clicked => { Api.close-detail(); }
+                    }
+                }
+                title-edit := LineEdit {
+                    text: Api.detail.title;
+                    font-size: 16px;
+                    accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Field {
+                        label: "Statut";
+                        ComboBox {
+                            model: Api.status-names;
+                            current-index: Api.detail.status-index;
+                            selected => { Api.set-status(self.current-index); }
+                        }
+                    }
+                    Field {
+                        label: "Priorité";
+                        ComboBox {
+                            model: Api.priority-names;
+                            current-index: Api.detail.priority-index;
+                            selected => { Api.set-priority(self.current-index); }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Field {
+                        label: "Échéance";
+                        due-edit := LineEdit {
+                            text: Api.detail.due;
+                            placeholder-text: "JJ/MM/AAAA, demain, +3";
+                            accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
+                        }
+                    }
+                    Field {
+                        label: "Heure";
+                        width: 90px;
+                        time-edit := LineEdit {
+                            text: Api.detail.start-time;
+                            placeholder-text: "HH:MM";
+                            accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
+                        }
+                    }
+                }
+                Field {
+                    label: "Projet";
+                    ComboBox {
+                        model: Api.project-choices;
+                        current-index: Api.detail.project-index;
+                        selected => { Api.set-project(self.current-index); }
+                    }
+                }
+                Field {
+                    label: "Description";
+                    desc-edit := TextEdit {
+                        text: Api.detail.description;
+                        height: 110px;
+                        wrap: word-wrap;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    Button {
+                        text: "Enregistrer";
+                        primary: true;
+                        clicked => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
+                    }
+                }
+
+                Section {
+                    title: "Clients";
+                    if Api.detail.clients.length > 0 : HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        for c in Api.detail.clients : ChipView {
+                            text: c.name;
+                            tint: #dcfce7;
+                            remove => { Api.remove-client(c.id); }
+                        }
+                    }
+                    ComboBox {
+                        model: Api.client-choices;
+                        current-index: 0;
+                        selected => {
+                            if self.current-index > 0 {
+                                Api.add-client(self.current-index);
+                            }
+                            self.current-index = 0;
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Étiquettes";
+                    if Api.detail.tags.length > 0 : HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        for t in Api.detail.tags : ChipView {
+                            text: "#" + t.name;
+                            remove => { Api.remove-tag(t.id); }
+                        }
+                    }
+                    tag-edit := LineEdit {
+                        placeholder-text: "Ajouter une étiquette puis Entrée";
+                        accepted => {
+                            Api.add-tag(self.text);
+                            self.text = "";
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Étapes";
+                    extra: Api.detail.progress-text;
+                    if Api.detail.steps.length > 0 : Rectangle {
+                        height: 6px;
+                        border-radius: 3px;
+                        background: Theme.border;
+                        Rectangle {
+                            x: 0;
+                            width: parent.width * Api.detail.progress;
+                            border-radius: 3px;
+                            background: Theme.ok;
+                        }
+                    }
+                    for s in Api.detail.steps : HorizontalLayout {
+                        spacing: 6px;
+                        CheckBox {
+                            checked: s.done;
+                            text: s.title;
+                            horizontal-stretch: 1;
+                            toggled => { Api.toggle-step(s.id); }
+                        }
+                        LinkButton {
+                            text: "×";
+                            fg: Theme.muted;
+                            clicked => { Api.delete-step(s.id); }
+                        }
+                    }
+                    LineEdit {
+                        placeholder-text: "Nouvelle étape puis Entrée";
+                        accepted => {
+                            Api.add-step(self.text);
+                            self.text = "";
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Sous-tâches";
+                    for t in Api.detail.subtasks : TaskLine {
+                        task: t;
+                        compact: true;
+                        open => { Api.select-task(t.id); }
+                        toggle => { Api.toggle-done(t.id); }
+                    }
+                    LineEdit {
+                        placeholder-text: "Nouvelle sous-tâche puis Entrée";
+                        accepted => {
+                            Api.add-subtask(self.text);
+                            self.text = "";
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Pièces jointes";
+                    extra: "Ctrl+V colle une capture · glisser-déposer accepté";
+                    for f in Api.detail.files : HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            width: 56px;
+                            height: 42px;
+                            border-radius: 4px;
+                            background: #f3f4f6;
+                            clip: true;
+                            if f.is-image : Image {
+                                source: f.thumb;
+                                width: parent.width;
+                                height: parent.height;
+                                image-fit: cover;
+                            }
+                            if !f.is-image : Text {
+                                text: "📄";
+                                font-size: 18px;
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { Api.open-file(f.id); }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            Text {
+                                text: f.name;
+                                overflow: elide;
+                                font-size: 12px;
+                                color: f.missing ? Theme.danger : Theme.text;
+                            }
+                            Text {
+                                text: f.info;
+                                font-size: 11px;
+                                color: Theme.muted;
+                            }
+                        }
+                        LinkButton {
+                            text: "Ouvrir";
+                            clicked => { Api.open-file(f.id); }
+                        }
+                        LinkButton {
+                            text: "Dossier";
+                            clicked => { Api.reveal-file(f.id); }
+                        }
+                        LinkButton {
+                            text: "×";
+                            fg: Theme.muted;
+                            clicked => { Api.delete-file(f.id); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Button {
+                            text: "Joindre un fichier…";
+                            clicked => { Api.attach-file(); }
+                        }
+                        Button {
+                            text: "Coller (Ctrl+V)";
+                            clicked => { Api.paste-clipboard(); }
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Notes";
+                    for n in Api.detail.notes : Rectangle {
+                        background: n.comment ? #fef9c3 : #f9fafb;
+                        border-radius: 6px;
+                        VerticalLayout {
+                            padding: 8px;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                Text {
+                                    text: (n.comment ? "Commentaire · " : "") + n.when;
+                                    font-size: 11px;
+                                    color: Theme.muted;
+                                    horizontal-stretch: 1;
+                                }
+                                LinkButton {
+                                    text: "×";
+                                    fg: Theme.muted;
+                                    height: 18px;
+                                    clicked => { Api.delete-note(n.id); }
+                                }
+                            }
+                            Text {
+                                text: n.content;
+                                wrap: word-wrap;
+                                font-size: 12px;
+                                color: Theme.text;
+                            }
+                        }
+                    }
+                    note-edit := TextEdit {
+                        height: 64px;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        alignment: end;
+                        Button {
+                            text: "Ajouter la note";
+                            clicked => {
+                                Api.add-note(note-edit.text);
+                                note-edit.text = "";
+                            }
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Temps passé";
+                    extra: Api.detail.time-text;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Button {
+                            text: Api.detail.timer ? "Arrêter le chronomètre" : "Démarrer le chronomètre";
+                            clicked => { Api.timer-toggle(); }
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Rappels";
+                    for r in Api.detail.reminders : HorizontalLayout {
+                        Text {
+                            text: r.text;
+                            font-size: 12px;
+                            color: Theme.text;
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                        }
+                        LinkButton {
+                            text: "×";
+                            fg: Theme.muted;
+                            clicked => { Api.delete-reminder(r.id); }
+                        }
+                    }
+                    LineEdit {
+                        placeholder-text: "Rappel le JJ/MM/AAAA HH:MM puis Entrée";
+                        accepted => {
+                            Api.add-reminder(self.text);
+                            self.text = "";
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Partager";
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        Button {
+                            text: "Copier le texte";
+                            clicked => { Api.copy-text(); }
+                        }
+                        Button {
+                            text: "ZIP…";
+                            clicked => { Api.export-zip(); }
+                        }
+                        Button {
+                            text: "JSON…";
+                            clicked => { Api.export-json(); }
+                        }
+                        Button {
+                            text: "Modèle";
+                            clicked => { Api.save-template(); }
+                        }
+                    }
+                }
+
+                Section {
+                    title: "Historique";
+                    for h in Api.detail.history : HorizontalLayout {
+                        spacing: 6px;
+                        Text {
+                            text: h.when;
+                            font-size: 11px;
+                            color: Theme.muted;
+                            width: 100px;
+                        }
+                        Text {
+                            text: (h.claude ? "🤖 " : "") + h.text;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                            color: Theme.text;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-top: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    if !Api.detail.deleted : Button {
+                        text: "Mettre à la corbeille";
+                        clicked => { Api.trash-task(); }
+                    }
+                    if Api.detail.deleted : Button {
+                        text: "Restaurer";
+                        primary: true;
+                        clicked => { Api.restore-task(); }
+                    }
+                    if Api.detail.deleted : Button {
+                        text: "Supprimer définitivement";
+                        clicked => { Api.purge-task(); }
+                    }
+                }
+            }
+        }
+    }
+}

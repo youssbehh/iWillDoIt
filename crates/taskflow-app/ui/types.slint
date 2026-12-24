@@ -1,0 +1,274 @@
+export struct TaskRow {
+    id: int,
+    title: string,
+    status: string,
+    status-color: color,
+    priority: int,
+    due: string,
+    overdue: bool,
+    done: bool,
+    meta: string,
+    progress: float,
+    steps: string,
+    files: int,
+    timer: bool,
+}
+
+export struct Column {
+    id: int,
+    name: string,
+    color: color,
+    count: int,
+    tasks: [TaskRow],
+}
+
+export struct CardRow {
+    id: int,
+    title: string,
+    sub: string,
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    color: color,
+    done: bool,
+    priority: int,
+}
+
+export struct Chip {
+    id: int,
+    name: string,
+}
+
+export struct StepRow {
+    id: int,
+    title: string,
+    done: bool,
+}
+
+export struct NoteRow {
+    id: int,
+    content: string,
+    when: string,
+    comment: bool,
+}
+
+export struct FileRow {
+    id: int,
+    name: string,
+    info: string,
+    is-image: bool,
+    thumb: image,
+    missing: bool,
+}
+
+export struct LineRow {
+    id: int,
+    when: string,
+    text: string,
+    claude: bool,
+}
+
+export struct Detail {
+    id: int,
+    title: string,
+    description: string,
+    status-index: int,
+    priority-index: int,
+    project-index: int,
+    due: string,
+    start-time: string,
+    clients: [Chip],
+    tags: [Chip],
+    steps: [StepRow],
+    notes: [NoteRow],
+    files: [FileRow],
+    history: [LineRow],
+    reminders: [LineRow],
+    subtasks: [TaskRow],
+    progress: float,
+    progress-text: string,
+    time-text: string,
+    timer: bool,
+    created: string,
+    deleted: bool,
+    done: bool,
+}
+
+export struct ClientRow {
+    id: int,
+    name: string,
+    company: string,
+    email: string,
+    phone: string,
+    description: string,
+    open: int,
+    total: int,
+}
+
+export struct ProjectRow {
+    id: int,
+    name: string,
+    description: string,
+    color: color,
+    status-index: int,
+    open: int,
+    total: int,
+}
+
+export struct Stat {
+    label: string,
+    value: int,
+    color: color,
+}
+
+export global Theme {
+    out property <color> bg: #f5f6fa;
+    out property <color> panel: #ffffff;
+    out property <color> side: #1e1b4b;
+    out property <color> side-hover: #312e81;
+    out property <color> side-fg: #c7d2fe;
+    out property <color> accent: #4f46e5;
+    out property <color> accent-soft: #eef2ff;
+    out property <color> text: #111827;
+    out property <color> muted: #6b7280;
+    out property <color> border: #e5e7eb;
+    out property <color> danger: #dc2626;
+    out property <color> ok: #16a34a;
+    public pure function prio-color(p: int) -> color {
+        p >= 4 ? #991b1b : p == 3 ? #ef4444 : p == 2 ? #f59e0b : p == 1 ? #3b82f6 : #9ca3af
+    }
+}
+
+export global Api {
+    // Navigation : 0 tableau de bord, 1 tâches, 2 clients, 3 projets, 4 paramètres.
+    in-out property <int> page: 1;
+    // Vue des tâches : 0 aujourd'hui, 1 à venir, 2 toutes, 3 urgentes, 4 archivées, 5 corbeille.
+    in-out property <int> view: 2;
+    // Affichage : 0 liste, 1 kanban, 2 tableau blanc.
+    in-out property <int> mode: 0;
+    in-out property <string> search;
+    in-out property <string> toast;
+    in-out property <string> title-of-view: "Toutes les tâches";
+    in-out property <int> task-count;
+    in-out property <int> kanban-rows;
+    in-out property <[TaskRow]> tasks;
+    in-out property <[Column]> columns;
+    in-out property <[CardRow]> cards;
+    in-out property <[string]> status-names;
+    in-out property <[string]> priority-names: ["Basse", "Normale", "Haute", "Urgente", "Critique"];
+    in-out property <[string]> project-names;
+    in-out property <[string]> client-names;
+    in-out property <[string]> project-choices;
+    in-out property <[string]> client-choices;
+    in-out property <[string]> sort-names: ["Intelligent", "Échéance", "Priorité", "Statut", "Création", "Modification", "Titre"];
+    in-out property <int> project-filter: 0;
+    in-out property <int> client-filter: 0;
+    in-out property <int> sort-index: 0;
+    in-out property <bool> show-done: false;
+    in-out property <bool> has-detail: false;
+    in-out property <Detail> detail;
+    in-out property <[Stat]> stats;
+    in-out property <[TaskRow]> urgent-tasks;
+    in-out property <[TaskRow]> soon-tasks;
+    in-out property <[ClientRow]> clients;
+    in-out property <int> client-selected: -1;
+    in-out property <[TaskRow]> client-tasks;
+    in-out property <[ProjectRow]> projects;
+    in-out property <int> project-selected: -1;
+    in-out property <[TaskRow]> project-tasks;
+    in-out property <[string]> project-status-names: ["Actif", "En pause", "Terminé", "Archivé"];
+    in-out property <bool> mcp-enabled;
+    in-out property <int> mcp-permission;
+    in-out property <bool> mcp-destructive;
+    in-out property <bool> mcp-log-reads;
+    in-out property <string> mcp-command;
+    in-out property <string> mcp-last-seen;
+    in-out property <[LineRow]> ai-history;
+    in-out property <bool> autostart;
+    in-out property <bool> float-on-top: true;
+    in-out property <string> hotkey-add;
+    in-out property <string> hotkey-float;
+    in-out property <string> data-folder;
+    in-out property <[LineRow]> backups;
+    in-out property <string> backup-info;
+    in-out property <[Chip]> statuses;
+    in-out property <[Chip]> templates;
+    in-out property <int> trash-count;
+    in-out property <int> detail-rev;
+    in-out property <int> client-rev;
+    in-out property <int> project-rev;
+    in-out property <int> quick-add-rev;
+
+    callback navigate(int);
+    callback set-view(int);
+    callback set-mode(int);
+    callback search-changed(string);
+    callback quick-add(string);
+    callback filters-changed();
+    callback select-task(int);
+    callback toggle-done(int);
+    callback close-detail();
+    callback kanban-move(int, int, int);
+    callback board-move(int, length, length);
+    callback board-color(int);
+    callback board-remove(int);
+    callback board-add-open();
+    callback save-detail(string, string, string, string);
+    callback set-status(int);
+    callback set-priority(int);
+    callback set-project(int);
+    callback add-client(int);
+    callback remove-client(int);
+    callback add-tag(string);
+    callback remove-tag(int);
+    callback add-step(string);
+    callback toggle-step(int);
+    callback delete-step(int);
+    callback add-note(string);
+    callback delete-note(int);
+    callback add-subtask(string);
+    callback attach-file();
+    callback paste-clipboard();
+    callback open-file(int);
+    callback reveal-file(int);
+    callback delete-file(int);
+    callback timer-toggle();
+    callback add-reminder(string);
+    callback delete-reminder(int);
+    callback trash-task();
+    callback restore-task();
+    callback purge-task();
+    callback copy-text();
+    callback export-zip();
+    callback export-json();
+    callback save-template();
+    callback focus-task();
+    callback client-search(string);
+    callback client-select(int);
+    callback client-save(string, string, string, string, string);
+    callback client-new();
+    callback client-delete();
+    callback project-select(int);
+    callback project-save(string, string, int);
+    callback project-new();
+    callback project-delete();
+    callback open-filtered(int, int);
+    callback mcp-changed(bool, int, bool, bool);
+    callback copy-mcp-command();
+    callback autostart-changed(bool);
+    callback float-on-top-changed(bool);
+    callback save-hotkeys(string, string);
+    callback show-float();
+    callback backup-now();
+    callback backup-verify(int);
+    callback backup-restore(int);
+    callback open-data-folder();
+    callback import-task();
+    callback empty-trash();
+    callback status-add(string);
+    callback status-rename(int, string);
+    callback status-delete(int);
+    callback template-use(int);
+    callback template-delete(int);
+}

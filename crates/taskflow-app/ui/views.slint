@@ -1,0 +1,292 @@
+import { ListView, ScrollView, Button } from "std-widgets.slint";
+import { Theme, Api, TaskRow, Column, CardRow } from "types.slint";
+import { TaskLine } from "widgets.slint";
+
+export component TaskListView inherits Rectangle {
+    if Api.tasks.length == 0 : Text {
+        text: Api.view == 5 ? "La corbeille est vide." : "Aucune tâche ici. Tapez un titre ci-dessus puis Entrée.";
+        color: Theme.muted;
+        font-size: 13px;
+    }
+    ListView {
+        for t in Api.tasks : VerticalLayout {
+            padding-bottom: 4px;
+            TaskLine {
+                task: t;
+                selected: Api.has-detail && Api.detail.id == t.id;
+                open => { Api.select-task(t.id); }
+                toggle => { Api.toggle-done(t.id); }
+            }
+        }
+    }
+}
+
+component KanbanCard inherits Rectangle {
+    in property <TaskRow> task;
+    in property <bool> ghost;
+    height: 84px;
+    border-radius: 8px;
+    background: Theme.panel;
+    border-width: 1px;
+    border-color: Api.has-detail && Api.detail.id == task.id ? Theme.accent : Theme.border;
+    drop-shadow-blur: ghost ? 12px : 2px;
+    drop-shadow-color: #0000001a;
+    Rectangle {
+        x: 0;
+        width: 4px;
+        border-radius: 2px;
+        background: Theme.prio-color(root.task.priority);
+    }
+    VerticalLayout {
+        padding: 10px;
+        padding-left: 14px;
+        spacing: 4px;
+        Text {
+            text: root.task.title;
+            wrap: word-wrap;
+            overflow: elide;
+            font-size: 13px;
+            vertical-stretch: 1;
+            color: root.task.done ? Theme.muted : Theme.text;
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            Text {
+                text: root.task.meta;
+                font-size: 11px;
+                color: Theme.muted;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            if root.task.steps != "" : Text {
+                text: root.task.steps;
+                font-size: 11px;
+                color: Theme.muted;
+            }
+            Text {
+                text: root.task.due;
+                font-size: 11px;
+                color: root.task.overdue ? Theme.danger : Theme.muted;
+            }
+        }
+    }
+}
+
+export component KanbanView inherits Rectangle {
+    property <length> col-w: 270px;
+    property <length> pitch: 284px;
+    property <length> card-pitch: 92px;
+    property <length> header: 44px;
+    property <int> drag-col: -1;
+    property <int> drag-row: -1;
+    property <TaskRow> drag-task;
+    property <length> dx;
+    property <length> dy;
+    property <bool> moving: drag-col >= 0 && (dx > 6px || dx < -6px || dy > 6px || dy < -6px);
+    property <int> target-col: Math.max(0, Math.min(Api.columns.length - 1, drag-col + Math.round(dx / pitch)));
+    property <int> target-row: Math.max(0, drag-row + Math.round(dy / card-pitch));
+    scroll := ScrollView {
+        content-width: Api.columns.length * root.pitch + 8px;
+        content-height: Math.max(root.height - 4px, root.header + (Api.kanban-rows + 1) * root.card-pitch);
+        for col[i] in Api.columns : Rectangle {
+            x: i * root.pitch + 4px;
+            y: 0;
+            width: root.col-w;
+            height: Math.max(root.height - 8px, root.header + (col.tasks.length + 1) * root.card-pitch);
+            border-radius: 10px;
+            background: root.moving && root.target-col == i ? #e0e7ff : #eceef4;
+            Rectangle {
+                x: 12px;
+                y: (root.header - 10px) / 2;
+                width: 10px;
+                height: 10px;
+                border-radius: 5px;
+                background: col.color;
+            }
+            Text {
+                x: 30px;
+                y: 0;
+                height: root.header;
+                width: root.col-w - 70px;
+                text: col.name;
+                font-weight: 700;
+                font-size: 13px;
+                vertical-alignment: center;
+                overflow: elide;
+                color: Theme.text;
+            }
+            Text {
+                x: root.col-w - 36px;
+                y: 0;
+                width: 24px;
+                height: root.header;
+                text: col.count;
+                color: Theme.muted;
+                font-size: 12px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+            }
+            for t[j] in col.tasks : KanbanCard {
+                x: 8px;
+                y: root.header + j * root.card-pitch;
+                width: root.col-w - 16px;
+                task: t;
+                opacity: root.moving && root.drag-col == i && root.drag-row == j ? 0.35 : 1;
+                TouchArea {
+                    mouse-cursor: pointer;
+                    pointer-event(ev) => {
+                        if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                            root.drag-col = i;
+                            root.drag-row = j;
+                            root.drag-task = t;
+                            root.dx = 0;
+                            root.dy = 0;
+                        }
+                        if ev.kind == PointerEventKind.up && root.drag-col >= 0 {
+                            if root.moving {
+                                Api.kanban-move(t.id, root.target-col, root.target-row);
+                            } else {
+                                Api.select-task(t.id);
+                            }
+                            root.drag-col = -1;
+                            root.drag-row = -1;
+                            root.dx = 0;
+                            root.dy = 0;
+                        }
+                    }
+                    moved => {
+                        if self.pressed && root.drag-col >= 0 {
+                            root.dx = self.mouse-x - self.pressed-x;
+                            root.dy = self.mouse-y - self.pressed-y;
+                        }
+                    }
+                }
+            }
+        }
+        if root.moving : KanbanCard {
+            x: root.drag-col * root.pitch + 12px + root.dx;
+            y: root.header + root.drag-row * root.card-pitch + root.dy;
+            width: root.col-w - 16px;
+            task: root.drag-task;
+            ghost: true;
+            opacity: 0.92;
+        }
+    }
+}
+
+component PostIt inherits Rectangle {
+    in property <CardRow> card;
+    property <length> dx;
+    property <length> dy;
+    property <bool> dragging;
+    x: card.x + dx;
+    y: card.y + dy;
+    width: card.w;
+    height: card.h;
+    background: card.color;
+    border-radius: 4px;
+    drop-shadow-blur: dragging ? 16px : 6px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: #00000026;
+    z: dragging ? 10 : 0;
+    TouchArea {
+        mouse-cursor: root.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+        pointer-event(ev) => {
+            if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                root.dragging = true;
+                root.dx = 0;
+                root.dy = 0;
+            }
+            if ev.kind == PointerEventKind.up && root.dragging {
+                root.dragging = false;
+                if root.dx < 4px && root.dx > -4px && root.dy < 4px && root.dy > -4px {
+                    Api.select-task(root.card.id);
+                } else {
+                    Api.board-move(root.card.id, root.card.x + root.dx, root.card.y + root.dy);
+                }
+                root.dx = 0;
+                root.dy = 0;
+            }
+        }
+        moved => {
+            if self.pressed && root.dragging {
+                root.dx = self.mouse-x - self.pressed-x;
+                root.dy = self.mouse-y - self.pressed-y;
+            }
+        }
+    }
+    VerticalLayout {
+        padding: 12px;
+        spacing: 6px;
+        Text {
+            text: root.card.title;
+            wrap: word-wrap;
+            overflow: elide;
+            font-size: 14px;
+            vertical-stretch: 1;
+            color: root.card.done ? #6b7280 : #1f2937;
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Text {
+                text: root.card.sub;
+                font-size: 11px;
+                color: #4b5563;
+                overflow: elide;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                background: color-touch.has-hover ? #00000022 : #00000011;
+                Text {
+                    text: "◐";
+                    font-size: 11px;
+                    color: #374151;
+                }
+                color-touch := TouchArea {
+                    clicked => { Api.board-color(root.card.id); }
+                }
+            }
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                background: remove-touch.has-hover ? #00000022 : #00000011;
+                Text {
+                    text: "×";
+                    font-size: 13px;
+                    color: #374151;
+                }
+                remove-touch := TouchArea {
+                    clicked => { Api.board-remove(root.card.id); }
+                }
+            }
+        }
+    }
+}
+
+export component BoardView inherits Rectangle {
+    background: #fbfaf7;
+    border-radius: 8px;
+    clip: true;
+    ScrollView {
+        content-width: 3000px;
+        content-height: 2000px;
+        for c in Api.cards : PostIt {
+            card: c;
+        }
+    }
+    if Api.cards.length == 0 : Text {
+        text: "Tableau blanc vide : ajoutez-y vos tâches ouvertes, puis déplacez les post-it librement.";
+        color: Theme.muted;
+    }
+    Button {
+        x: parent.width - self.width - 20px;
+        y: parent.height - self.height - 20px;
+        text: "Ajouter les tâches ouvertes";
+        clicked => { Api.board-add-open(); }
+    }
+}
