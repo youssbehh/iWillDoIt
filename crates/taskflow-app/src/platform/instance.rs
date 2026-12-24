@@ -84,4 +84,4 @@ mod imp {
     }
 }
 
-pub use imp::{acquire, Guard};
+pub use imp::acquire;
