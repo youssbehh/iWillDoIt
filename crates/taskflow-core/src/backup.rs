@@ -22,6 +22,9 @@ pub struct Manifest {
     pub created_at: String,
     pub tasks: i64,
     pub attachments: i64,
+    /// Sauvegarde de la journée : base seule, les pièces jointes restent en place.
+    #[serde(default)]
+    pub db_only: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -35,6 +38,8 @@ pub struct BackupInfo {
 const MANIFEST: &str = "manifest.json";
 const DB_ENTRY: &str = "taskflow.db";
 const FORMAT: &str = "taskflow.backup/v1";
+const DAILY: &str = "taskflow-";
+const INTRADAY: &str = "jour-";
 
 struct Lock(PathBuf);
 
@@ -64,19 +69,30 @@ impl Drop for Lock {
 
 /// Crée une sauvegarde complète. `dest` : fichier ZIP cible (sinon dossier `backups`).
 pub fn create_backup(store: &Store, dest: Option<&Path>) -> Result<PathBuf> {
+    create(store, dest, false)
+}
+
+/// Sauvegarde légère de la journée (`jour-*.zip`) : la base seule, pour ne pas perdre
+/// la journée en cas de coupure. Les pièces jointes sont dans les sauvegardes quotidiennes.
+pub fn create_intraday_backup(store: &Store) -> Result<PathBuf> {
+    create(store, None, true)
+}
+
+fn create(store: &Store, dest: Option<&Path>, db_only: bool) -> Result<PathBuf> {
     let paths = store.paths().clone();
     let _lock = Lock::take(&paths)?;
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
-    let target = dest.map(Path::to_path_buf).unwrap_or_else(|| paths.backups().join(format!("taskflow-{stamp}.zip")));
+    let prefix = if db_only { INTRADAY } else { DAILY };
+    let target = dest.map(Path::to_path_buf).unwrap_or_else(|| paths.backups().join(format!("{prefix}{stamp}.zip")));
     let snapshot = paths.backups().join(format!(".snapshot-{stamp}-{}.db", uuid::Uuid::new_v4()));
     store.conn().execute("VACUUM INTO ?1", [snapshot.to_string_lossy().as_ref()])?;
-    let result = write_archive(store, &paths, &snapshot, &target);
+    let result = write_archive(store, &paths, &snapshot, &target, db_only);
     let _ = std::fs::remove_file(&snapshot);
     result?;
     Ok(target)
 }
 
-fn write_archive(store: &Store, paths: &Paths, snapshot: &Path, target: &Path) -> Result<()> {
+fn write_archive(store: &Store, paths: &Paths, snapshot: &Path, target: &Path, db_only: bool) -> Result<()> {
     let tmp = target.with_extension("zip.part");
     {
         let mut zip = ZipWriter::new(BufWriter::new(File::create(&tmp)?));
@@ -89,6 +105,7 @@ fn write_archive(store: &Store, paths: &Paths, snapshot: &Path, target: &Path) -
             created_at: time::now(),
             tasks: store.conn().query_row("SELECT count(*) FROM tasks", [], |r| r.get(0))?,
             attachments: store.conn().query_row("SELECT count(*) FROM attachments", [], |r| r.get(0))?,
+            db_only,
         };
         zip.start_file(MANIFEST, deflate)?;
         zip.write_all(serde_json::to_string_pretty(&manifest)?.as_bytes())?;
@@ -97,7 +114,7 @@ fn write_archive(store: &Store, paths: &Paths, snapshot: &Path, target: &Path) -
         for entry in std::fs::read_dir(paths.attachments())? {
             let entry = entry?;
             let name = entry.file_name().to_string_lossy().to_string();
-            if name.starts_with('.') || !entry.file_type()?.is_file() {
+            if db_only || name.starts_with('.') || !entry.file_type()?.is_file() {
                 continue;
             }
             zip.start_file(format!("attachments/{name}"), stored)?;
@@ -112,7 +129,7 @@ fn write_archive(store: &Store, paths: &Paths, snapshot: &Path, target: &Path) -
 }
 
 pub fn list_backups(paths: &Paths) -> Result<Vec<BackupInfo>> {
-    let mut out = Vec::new();
+    let mut out: Vec<(std::time::SystemTime, BackupInfo)> = Vec::new();
     for entry in std::fs::read_dir(paths.backups())? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().to_string();
@@ -125,16 +142,49 @@ pub fn list_backups(paths: &Paths) -> Result<Vec<BackupInfo>> {
             .ok()
             .map(|m| chrono::DateTime::<chrono::Local>::from(m).format("%d/%m/%Y %H:%M").to_string())
             .unwrap_or_default();
-        out.push(BackupInfo { path: entry.path(), file_name: name, size: meta.len(), modified });
+        let at = meta.modified().unwrap_or(std::time::UNIX_EPOCH);
+        out.push((at, BackupInfo { path: entry.path(), file_name: name, size: meta.len(), modified }));
     }
-    out.sort_by(|a, b| b.file_name.cmp(&a.file_name));
-    Ok(out)
+    out.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.file_name.cmp(&a.1.file_name)));
+    Ok(out.into_iter().map(|(_, b)| b).collect())
+}
+
+/// Sauvegardes de la journée : supprime celles des jours précédents et ne garde
+/// que les `keep` plus récentes d'aujourd'hui.
+pub fn rotate_intraday(paths: &Paths, keep: usize) -> Result<usize> {
+    let today = format!("{INTRADAY}{}", chrono::Local::now().format("%Y%m%d"));
+    let mut removed = 0;
+    let mut kept = 0;
+    for b in list_backups(paths)?.into_iter().filter(|b| b.file_name.starts_with(INTRADAY)) {
+        if b.file_name.starts_with(&today) && kept < keep {
+            kept += 1;
+            continue;
+        }
+        std::fs::remove_file(&b.path)?;
+        removed += 1;
+    }
+    Ok(removed)
+}
+
+/// Âge en minutes de la sauvegarde automatique la plus récente (quotidienne ou de la journée).
+pub fn last_auto_backup_minutes(paths: &Paths) -> Option<i64> {
+    let b = list_backups(paths).ok()?.into_iter().find(|b| b.file_name.starts_with(DAILY) || b.file_name.starts_with(INTRADAY))?;
+    let m = std::fs::metadata(&b.path).ok()?.modified().ok()?;
+    Some(m.elapsed().ok()?.as_secs() as i64 / 60)
+}
+
+/// Vrai si la base a été modifiée depuis `minutes` minutes (fichier principal ou journal WAL).
+pub fn data_changed_within(paths: &Paths, minutes: i64) -> bool {
+    let wal = PathBuf::from(format!("{}-wal", paths.db().display()));
+    [paths.db(), wal].iter().filter_map(|p| std::fs::metadata(p).ok()?.modified().ok()).any(|m| {
+        m.elapsed().map(|e| (e.as_secs() as i64) < minutes * 60).unwrap_or(true)
+    })
 }
 
 /// Ne garde que les `keep` sauvegardes automatiques les plus récentes.
 pub fn rotate(paths: &Paths, keep: usize) -> Result<usize> {
     let all: Vec<BackupInfo> =
-        list_backups(paths)?.into_iter().filter(|b| b.file_name.starts_with("taskflow-")).collect();
+        list_backups(paths)?.into_iter().filter(|b| b.file_name.starts_with(DAILY)).collect();
     let mut removed = 0;
     for b in all.into_iter().skip(keep) {
         std::fs::remove_file(&b.path)?;
@@ -145,7 +195,7 @@ pub fn rotate(paths: &Paths, keep: usize) -> Result<usize> {
 
 /// Date de la dernière sauvegarde automatique (pour la planification périodique).
 pub fn last_backup_age_hours(paths: &Paths) -> Option<i64> {
-    let b = list_backups(paths).ok()?.into_iter().find(|b| b.file_name.starts_with("taskflow-"))?;
+    let b = list_backups(paths).ok()?.into_iter().find(|b| b.file_name.starts_with(DAILY))?;
     let m = std::fs::metadata(&b.path).ok()?.modified().ok()?;
     Some(m.elapsed().ok()?.as_secs() as i64 / 3600)
 }
@@ -233,10 +283,12 @@ pub fn restore_backup(paths: &Paths, zip_path: &Path) -> Result<Manifest> {
         let _ = std::fs::remove_file(PathBuf::from(format!("{}{suffix}", paths.db().display())));
     }
     std::fs::copy(staging.join(DB_ENTRY), paths.db())?;
-    let old = paths.root.join(format!(".attachments-old-{}", uuid::Uuid::new_v4()));
-    std::fs::rename(paths.attachments(), &old)?;
-    std::fs::rename(staging.join("attachments"), paths.attachments())?;
-    let _ = std::fs::remove_dir_all(&old);
+    if !manifest.db_only {
+        let old = paths.root.join(format!(".attachments-old-{}", uuid::Uuid::new_v4()));
+        std::fs::rename(paths.attachments(), &old)?;
+        std::fs::rename(staging.join("attachments"), paths.attachments())?;
+        let _ = std::fs::remove_dir_all(&old);
+    }
     let _ = std::fs::remove_dir_all(&staging);
     let _ = std::fs::remove_dir_all(paths.thumbs());
     std::fs::create_dir_all(paths.thumbs())?;

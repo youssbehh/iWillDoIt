@@ -1,0 +1,26 @@
+# Journal des versions
+
+## 0.2.0 — 28/12/2026
+
+- Sous-tâches visibles partout : chevron pour les déplier dans la liste, le tableau de bord,
+  les fiches client et projet et la fenêtre flottante ; compteur sur le Kanban et les post-it.
+- Mentions sur chaque tâche : priorité, étiquettes, pièces jointes, étapes, sous-tâches,
+  chronomètre, échéance.
+- Menu de gauche : « Toutes les tâches » en premier, icônes, menu réductible.
+- Tableau de bord : tâches récentes.
+- Fenêtre flottante : vues cumulables (Aujourd'hui, Urgentes, Toutes, À venir), dernière
+  sélection mémorisée.
+- Tableau blanc : plusieurs tableaux, crayon, rectangle, ellipse, ligne, flèche, texte,
+  liens entre tâches, gomme, déplacement des dessins, annuler, export SVG et PNG.
+- Mode nuit (clair, sombre ou comme Windows).
+- Sauvegardes : en plus de la sauvegarde complète quotidienne (10 gardées), la base est
+  copiée toutes les 30 minutes dans la journée si elle a changé (12 gardées).
+- Serveur MCP configurable en un clic pour Claude Desktop, Cursor, VS Code, Windsurf,
+  Gemini CLI, Codex et LM Studio.
+- Mises à jour depuis GitHub avec affichage des nouveautés.
+- Correction : un clic dans la fiche ouverte ne sélectionne plus la tâche située dessous.
+
+## 0.1.0 — 24/12/2026
+
+- Première version : tâches, étapes, notes, pièces jointes, clients, projets, Kanban,
+  tableau blanc, fenêtre flottante, rappels, sauvegardes, partage, serveur MCP pour Claude Code.

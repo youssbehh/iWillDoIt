@@ -4,7 +4,7 @@ import { TaskLine, TaskBadges, Badge, LinkButton, Seg } from "widgets.slint";
 
 export component TaskListView inherits Rectangle {
     if Api.tasks.length == 0 : Text {
-        text: Api.view == 5 ? "La corbeille est vide." : "Aucune tâche ici. Tapez un titre ci-dessus puis Entrée.";
+        text: Api.view == 5 ? @tr("La corbeille est vide.") : @tr("Aucune tâche ici. Tapez un titre ci-dessus puis Entrée.");
         color: Theme.muted;
         font-size: 13px;
     }
@@ -96,7 +96,7 @@ export component KanbanView inherits Rectangle {
             width: root.col-w;
             height: Math.max(root.height - 8px, root.header + (col.tasks.length + 1) * root.card-pitch);
             border-radius: 10px;
-            background: root.moving && root.target-col == i ? #e0e7ff : #eceef4;
+            background: root.moving && root.target-col == i ? Theme.drop : Theme.track;
             Rectangle {
                 x: 12px;
                 y: (root.header - 10px) / 2;
@@ -341,7 +341,7 @@ export component BoardView inherits Rectangle {
         : Api.board-tool == 3
         ? "M " + ax / 1px + " " + (ay / 1px + ry) + " A " + Math.max(rx, 0.5) + " " + Math.max(ry, 0.5) + " 0 1 0 " + bx / 1px + " " + (ay / 1px + ry) + " A " + Math.max(rx, 0.5) + " " + Math.max(ry, 0.5) + " 0 1 0 " + ax / 1px + " " + (ay / 1px + ry) + " Z"
         : "M " + sx / 1px + " " + sy / 1px + " L " + cx / 1px + " " + cy / 1px;
-    background: #fbfaf7;
+    background: Theme.board-bg;
     border-radius: 8px;
     clip: true;
 
@@ -362,56 +362,56 @@ export component BoardView inherits Rectangle {
                         selected => { Api.board-select(self.current-index); }
                     }
                     LinkButton {
-                        text: "+ Nouveau tableau";
+                        text: @tr("+ Nouveau tableau");
                         clicked => { Api.board-new(); }
                     }
                     LinkButton {
-                        text: "Supprimer le tableau";
+                        text: @tr("Supprimer le tableau");
                         fg: Theme.muted;
                         clicked => { Api.board-delete(); }
                     }
                     Rectangle { horizontal-stretch: 1; }
                     LinkButton {
-                        text: "Ajouter les tâches ouvertes";
+                        text: @tr("Ajouter les tâches ouvertes");
                         clicked => { Api.board-add-open(); }
                     }
                     LinkButton {
-                        text: "Annuler";
+                        text: @tr("Annuler");
                         clicked => { Api.board-undo(); }
                     }
                     LinkButton {
-                        text: "Effacer les dessins";
+                        text: @tr("Effacer les dessins");
                         fg: Theme.muted;
                         clicked => { Api.board-clear(); }
                     }
                     LinkButton {
-                        text: "Exporter SVG";
+                        text: @tr("Exporter SVG");
                         clicked => { Api.board-export-svg(); }
                     }
                     LinkButton {
-                        text: "Exporter PNG";
+                        text: @tr("Exporter PNG");
                         clicked => { Api.board-export-png(canvas.absolute-position.x, canvas.absolute-position.y, canvas.width, canvas.height); }
                     }
                 }
                 HorizontalLayout {
                     spacing: 10px;
                     Rectangle {
-                        background: #eceef4;
+                        background: Theme.track;
                         border-radius: 8px;
                         width: tools.preferred-width + 6px;
                         height: 34px;
                         tools := HorizontalLayout {
                             padding: 3px;
-                            Seg { text: "Sélection"; active: Api.board-tool == 0; clicked => { Api.board-tool = 0; } }
-                            Seg { text: "Déplacer"; active: Api.board-tool == 9; clicked => { Api.board-tool = 9; } }
-                            Seg { text: "Crayon"; active: Api.board-tool == 1; clicked => { Api.board-tool = 1; } }
-                            Seg { text: "Rectangle"; active: Api.board-tool == 2; clicked => { Api.board-tool = 2; } }
-                            Seg { text: "Ellipse"; active: Api.board-tool == 3; clicked => { Api.board-tool = 3; } }
-                            Seg { text: "Ligne"; active: Api.board-tool == 4; clicked => { Api.board-tool = 4; } }
-                            Seg { text: "Flèche"; active: Api.board-tool == 5; clicked => { Api.board-tool = 5; } }
-                            Seg { text: "Texte"; active: Api.board-tool == 6; clicked => { Api.board-tool = 6; } }
-                            Seg { text: "Lien"; active: Api.board-tool == 7; clicked => { Api.board-tool = 7; } }
-                            Seg { text: "Gomme"; active: Api.board-tool == 8; clicked => { Api.board-tool = 8; } }
+                            Seg { text: @tr("Sélection"); active: Api.board-tool == 0; clicked => { Api.board-tool = 0; } }
+                            Seg { text: @tr("Déplacer"); active: Api.board-tool == 9; clicked => { Api.board-tool = 9; } }
+                            Seg { text: @tr("Crayon"); active: Api.board-tool == 1; clicked => { Api.board-tool = 1; } }
+                            Seg { text: @tr("Rectangle"); active: Api.board-tool == 2; clicked => { Api.board-tool = 2; } }
+                            Seg { text: @tr("Ellipse"); active: Api.board-tool == 3; clicked => { Api.board-tool = 3; } }
+                            Seg { text: @tr("Ligne"); active: Api.board-tool == 4; clicked => { Api.board-tool = 4; } }
+                            Seg { text: @tr("Flèche"); active: Api.board-tool == 5; clicked => { Api.board-tool = 5; } }
+                            Seg { text: @tr("Texte"); active: Api.board-tool == 6; clicked => { Api.board-tool = 6; } }
+                            Seg { text: @tr("Lien"); active: Api.board-tool == 7; clicked => { Api.board-tool = 7; } }
+                            Seg { text: @tr("Gomme"); active: Api.board-tool == 8; clicked => { Api.board-tool = 8; } }
                         }
                     }
                     HorizontalLayout {
@@ -426,35 +426,35 @@ export component BoardView inherits Rectangle {
                         }
                     }
                     Rectangle {
-                        background: #eceef4;
+                        background: Theme.track;
                         border-radius: 8px;
                         width: widths.preferred-width + 6px;
                         height: 34px;
                         widths := HorizontalLayout {
                             padding: 3px;
-                            Seg { text: "Fin"; active: Api.board-width-index == 0; clicked => { Api.board-width-index = 0; } }
-                            Seg { text: "Moyen"; active: Api.board-width-index == 1; clicked => { Api.board-width-index = 1; } }
-                            Seg { text: "Épais"; active: Api.board-width-index == 2; clicked => { Api.board-width-index = 2; } }
+                            Seg { text: @tr("Fin"); active: Api.board-width-index == 0; clicked => { Api.board-width-index = 0; } }
+                            Seg { text: @tr("Moyen"); active: Api.board-width-index == 1; clicked => { Api.board-width-index = 1; } }
+                            Seg { text: @tr("Épais"); active: Api.board-width-index == 2; clicked => { Api.board-width-index = 2; } }
                         }
                     }
                     if Api.board-tool == 6 : LineEdit {
-                        placeholder-text: "Texte à placer, puis cliquez sur le tableau";
+                        placeholder-text: @tr("Texte à placer, puis cliquez sur le tableau");
                         text <=> Api.board-text;
                     }
                     if Api.board-tool == 7 : Text {
-                        text: Api.board-linking ? "Cliquez maintenant sur la tâche d'arrivée" : "Cliquez sur la tâche de départ, puis sur celle d'arrivée";
+                        text: Api.board-linking ? @tr("Cliquez maintenant sur la tâche d'arrivée") : @tr("Cliquez sur la tâche de départ, puis sur celle d'arrivée");
                         color: Theme.accent;
                         font-size: 12px;
                         vertical-alignment: center;
                     }
                     if Api.board-tool == 9 : Text {
-                        text: "Faites glisser un dessin pour le déplacer";
+                        text: @tr("Faites glisser un dessin pour le déplacer");
                         color: Theme.muted;
                         font-size: 12px;
                         vertical-alignment: center;
                     }
                     if Api.board-tool == 8 : Text {
-                        text: "Cliquez sur un dessin pour l'effacer";
+                        text: @tr("Cliquez sur un dessin pour l'effacer");
                         color: Theme.muted;
                         font-size: 12px;
                         vertical-alignment: center;
@@ -625,7 +625,7 @@ export component BoardView inherits Rectangle {
     if Api.cards.length == 0 && Api.board-items.length == 0 : Text {
         y: 120px;
         height: parent.height - 120px;
-        text: "Tableau vide : ajoutez vos tâches ouvertes, dessinez, reliez les tâches entre elles…";
+        text: @tr("Tableau vide : ajoutez vos tâches ouvertes, dessinez, reliez les tâches entre elles…");
         color: Theme.muted;
     }
 }

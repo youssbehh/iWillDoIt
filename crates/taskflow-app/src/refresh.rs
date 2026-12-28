@@ -5,6 +5,7 @@ use taskflow_core::store::{POSTIT_COLORS, PROJECT_STATUSES};
 use taskflow_core::{backup, time, Priority, Sort, TaskQuery, View};
 
 use crate::app::{App, Report};
+use crate::i18n::tr;
 use crate::convert::{color, model, size_text, strings, task_row, history_text};
 use crate::{Api, CardRow, Chip, ClientRow, Column, Detail, FileRow, LineRow, NoteRow, ProjectRow, Stat, StepRow};
 
@@ -75,10 +76,10 @@ pub fn lookups(app: &App) {
     drop(store);
     api.set_status_names(strings(statuses.iter().map(|s| s.name.clone())));
     api.set_statuses(model(statuses.iter().map(|s| Chip { id: s.id as i32, name: s.name.clone().into() }).collect()));
-    api.set_project_names(strings(std::iter::once("Tous les projets".to_string()).chain(projects.iter().map(|p| p.name.clone()))));
-    api.set_project_choices(strings(std::iter::once("Aucun projet".to_string()).chain(projects.iter().map(|p| p.name.clone()))));
-    api.set_client_names(strings(std::iter::once("Tous les clients".to_string()).chain(clients.iter().map(|c| c.name.clone()))));
-    api.set_client_choices(strings(std::iter::once("Ajouter un client…".to_string()).chain(clients.iter().map(|c| c.name.clone()))));
+    api.set_project_names(strings(std::iter::once(tr("Tous les projets")).chain(projects.iter().map(|p| p.name.clone()))));
+    api.set_project_choices(strings(std::iter::once(tr("Aucun projet")).chain(projects.iter().map(|p| p.name.clone()))));
+    api.set_client_names(strings(std::iter::once(tr("Tous les clients")).chain(clients.iter().map(|c| c.name.clone()))));
+    api.set_client_choices(strings(std::iter::once(tr("Ajouter un client…")).chain(clients.iter().map(|c| c.name.clone()))));
     api.set_trash_count(trash as i32);
     let mut st = app.st.borrow_mut();
     st.status_ids = statuses.iter().map(|s| s.id).collect();
@@ -103,7 +104,7 @@ pub fn tasks(app: &App) {
         let st = app.st.borrow();
         (st.view, st.mode)
     };
-    api.set_title_of_view(VIEW_TITLES[view.clamp(0, 5) as usize].into());
+    api.set_title_of_view(tr(VIEW_TITLES[view.clamp(0, 5) as usize]).into());
     let q = current_query(app);
     match mode {
         1 => kanban(app, &q),
@@ -227,7 +228,7 @@ pub fn dashboard(app: &App) {
     let ui = app.ui();
     let api = ui.global::<Api>();
     let Some(d) = app.store().dashboard().report(app) else { return };
-    let stat = |label: &str, value: i64, c: &str| Stat { label: label.into(), value: value as i32, color: color(c) };
+    let stat = |label: &str, value: i64, c: &str| Stat { label: tr(label).into(), value: value as i32, color: color(c) };
     api.set_stats(model(vec![
         stat("Tâches ouvertes", d.open_tasks, "#4f46e5"),
         stat("À faire aujourd'hui", d.due_today, "#0891b2"),
@@ -326,9 +327,9 @@ pub fn settings(app: &App) {
     api.set_mcp_log_reads(store.setting_bool("mcp.log_reads", false));
     api.set_mcp_last_seen(
         match (&mcp.last_seen, &mcp.client_name) {
-            (Some(at), Some(name)) => format!("Dernière connexion : {name}, {}", time::display_ts(at)),
-            (Some(at), None) => format!("Dernière connexion : {}", time::display_ts(at)),
-            _ => "Claude Code ne s'est pas encore connecté.".into(),
+            (Some(at), Some(name)) => tr(&format!("Dernière connexion : {name}, {}", time::display_ts(at))),
+            (Some(at), None) => tr(&format!("Dernière connexion : {}", time::display_ts(at))),
+            _ => tr("Claude Code ne s'est pas encore connecté."),
         }
         .into(),
     );
@@ -357,15 +358,29 @@ pub fn settings(app: &App) {
     drop(store);
     api.set_templates(model(templates.iter().map(|t| Chip { id: t.id as i32, name: t.name.clone().into() }).collect()));
     api.set_mcp_command(mcp_command().into());
+    api.set_app_version(taskflow_core::APP_VERSION.into());
+    api.set_update_repo(app.store().setting_or("update.repo", "").into());
+    api.set_update_auto(app.store().setting_bool("update.auto", false));
+    api.set_changelog(crate::updater::CHANGELOG.trim_start_matches("# Journal des versions").trim().into());
+    api.set_ai_clients(model(
+        crate::mcp_clients::CLIENTS
+            .iter()
+            .map(|c| crate::AiClient {
+                name: c.name.into(),
+                path: crate::mcp_clients::config_path(c).map(|p| p.display().to_string()).unwrap_or_default().into(),
+                configured: crate::mcp_clients::is_configured(c),
+            })
+            .collect(),
+    ));
     api.set_autostart(crate::platform::autostart::is_enabled());
     api.set_data_folder(app.paths.root.display().to_string().into());
     let backups = backup::list_backups(&app.paths).unwrap_or_default();
     api.set_backup_info(
-        match backup::last_backup_age_hours(&app.paths) {
-            Some(h) if h < 1 => "Dernière sauvegarde : il y a moins d'une heure (automatique chaque jour, 10 gardées).".to_string(),
-            Some(h) => format!("Dernière sauvegarde : il y a {h} h (automatique chaque jour, 10 gardées)."),
+        tr(&match backup::last_backup_age_hours(&app.paths) {
+            Some(h) if h < 1 => "Dernière sauvegarde complète : il y a moins d'une heure. Chaque jour une complète (10 gardées) et, dans la journée, la base toutes les 30 min si elle change (12 gardées).".to_string(),
+            Some(h) => format!("Dernière sauvegarde complète : il y a {h} h. Chaque jour une complète (10 gardées) et, dans la journée, la base toutes les 30 min si elle change (12 gardées)."),
             None => "Aucune sauvegarde pour l'instant.".to_string(),
-        }
+        })
         .into(),
     );
     api.set_backups(model(

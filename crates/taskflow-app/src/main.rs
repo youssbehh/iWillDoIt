@@ -7,9 +7,12 @@ mod float;
 mod handlers_board;
 mod handlers_pages;
 mod handlers_tasks;
+mod i18n;
+mod mcp_clients;
 mod platform;
 mod refresh;
 mod system;
+mod updater;
 
 use slint::ComponentHandle;
 use taskflow_core::{backup, Paths, Store};
@@ -59,7 +62,7 @@ fn main() {
         ui.global::<Api>().set_mode(st_mode);
         float_win.set_on_top(app.store().setting_bool("float.on_top", true));
         ui.global::<Api>().set_side_collapsed(app.store().setting_bool("ui.side_collapsed", false));
-        app.st.borrow_mut().float_view = app.store().setting_i64("float.view", 0) as i32;
+        app.st.borrow_mut().float_view = (app.store().setting_i64("float.views", 3) as i32).clamp(1, 15);
     }
 
     handlers_tasks::wire(&ui);
@@ -67,6 +70,8 @@ fn main() {
     handlers_board::wire(&ui);
     float::wire(&float_win);
     system::enable_file_drop(&ui);
+    system::apply_theme(&app);
+    system::apply_language(&app);
     refresh::all(&app);
     if let Some(msg) = restored {
         app.toast(msg);
@@ -75,6 +80,15 @@ fn main() {
     let tray = system::create_tray();
     system::register_hotkeys(&app);
     let _timers = system::start_timers();
+    let update_timer = slint::Timer::default();
+    if app.store().setting_bool("update.auto", false) {
+        update_timer.start(slint::TimerMode::SingleShot, std::time::Duration::from_secs(15), || {
+            app::with_app(|app| updater::check(app, true));
+        });
+    }
+    if args.iter().any(|a| a == "--updated") {
+        app.toast(format!("TaskFlow est à jour : version {}.", taskflow_core::APP_VERSION));
+    }
 
     let has_tray = tray.is_some();
     ui.window().on_close_requested(move || {

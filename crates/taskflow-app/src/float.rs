@@ -28,21 +28,35 @@ pub fn focus(app: &App, id: Option<i64>) {
     show(app);
 }
 
+/// Réunion des vues cochées (bits : 1 aujourd'hui, 2 urgentes, 4 toutes, 8 à venir), sans doublon.
+fn union_of_views(app: &App, mask: i32) -> Vec<taskflow_core::TaskSummary> {
+    let views = [(1, View::Today, Sort::Smart), (2, View::Urgent, Sort::Smart), (4, View::All, Sort::Smart), (8, View::Upcoming, Sort::Due)];
+    let store = app.store();
+    let mut out: Vec<taskflow_core::TaskSummary> = Vec::new();
+    for (bit, view, sort) in views {
+        if mask & bit == 0 {
+            continue;
+        }
+        for t in store.list_tasks(&TaskQuery { view, sort, limit: Some(300), ..Default::default() }).unwrap_or_default() {
+            if !out.iter().any(|x| x.id == t.id) {
+                out.push(t);
+            }
+        }
+    }
+    out
+}
+
 pub fn refresh(app: &App) {
     let Some(f) = app.float.upgrade() else { return };
     if !f.window().is_visible() && app.st.borrow().focus.is_none() {
         return;
     }
-    let view = app.st.borrow().float_view;
-    f.set_view(view);
-    let view = match view {
-        1 => View::Urgent,
-        2 => View::All,
-        3 => View::Upcoming,
-        _ => View::Today,
-    };
-    let sort = if view == View::Upcoming { Sort::Due } else { Sort::Smart };
-    let list = app.store().list_tasks(&TaskQuery { view, sort, limit: Some(300), ..Default::default() }).unwrap_or_default();
+    let mask = app.st.borrow().float_view;
+    f.set_v_today(mask & 1 != 0);
+    f.set_v_urgent(mask & 2 != 0);
+    f.set_v_all(mask & 4 != 0);
+    f.set_v_upcoming(mask & 8 != 0);
+    let list = union_of_views(app, mask);
     f.set_tasks(refresh::tree(app, &list));
     let store = app.store();
     let focus = app.st.borrow().focus;
@@ -131,10 +145,14 @@ pub fn wire(f: &FloatWindow) {
         })
     });
     f.on_open_main(|| with_app(crate::system::show_main_rc));
-    f.on_set_view(|v| {
+    f.on_toggle_view(|bit| {
         with_app(|app| {
-            app.st.borrow_mut().float_view = v;
-            app.store().set_setting("float.view", &v.to_string()).ok();
+            let mut mask = app.st.borrow().float_view ^ (1 << bit);
+            if mask == 0 {
+                mask = 1 << bit;
+            }
+            app.st.borrow_mut().float_view = mask;
+            app.store().set_setting("float.views", &mask.to_string()).ok();
             refresh(app);
         })
     });

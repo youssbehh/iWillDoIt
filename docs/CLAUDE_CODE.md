@@ -86,3 +86,25 @@ ou l'onglet Historique de chaque tâche.
 - « lecture seule » : passer en *Lecture et écriture*.
 - Le serveur ne démarre pas : lancer `taskflow-mcp.exe --print-config` dans un
   terminal pour vérifier le chemin ; consulter `claude mcp list`.
+
+## 6. Autres assistants IA
+
+Le même serveur `taskflow-mcp.exe` fonctionne avec tous les assistants capables de lancer
+un serveur MCP local (STDIO). Paramètres → *Autres assistants IA* : **Configurer** écrit
+TaskFlow dans le fichier de l'assistant (copie `.bak` de l'original), **Copier la
+configuration** donne l'extrait à coller soi-même.
+
+| Assistant | Fichier |
+|---|---|
+| Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `%USERPROFILE%\.cursor\mcp.json` |
+| VS Code (Copilot) | `%APPDATA%\Code\User\mcp.json` (section `servers`) |
+| Windsurf | `%USERPROFILE%\.codeium\windsurf\mcp_config.json` |
+| Gemini CLI | `%USERPROFILE%\.gemini\settings.json` |
+| Codex (OpenAI) | `%USERPROFILE%\.codex\config.toml` (`[mcp_servers.taskflow]`) |
+| LM Studio | `%USERPROFILE%\.lmstudio\mcp.json` |
+
+Les permissions (lecture seule, écriture, actions destructrices) et la journalisation
+s'appliquent à tous les assistants. **ChatGPT** n'accepte que des serveurs MCP en ligne
+(HTTPS, joignables depuis Internet) : TaskFlow restant sur votre poste, il ne peut pas s'y
+connecter sans exposer vos données sur Internet, ce que l'application ne fait pas.

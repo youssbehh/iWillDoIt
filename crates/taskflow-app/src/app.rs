@@ -47,6 +47,7 @@ pub struct App {
     pub float: slint::Weak<FloatWindow>,
     pub st: RefCell<UiState>,
     pub hotkeys: RefCell<Option<Hotkeys>>,
+    pub update: RefCell<Option<crate::updater::Release>>,
 }
 
 thread_local! {
@@ -77,6 +78,7 @@ impl App {
             float: float.as_weak(),
             st: RefCell::new(st),
             hotkeys: RefCell::new(None),
+            update: RefCell::new(None),
         })
     }
 
@@ -90,12 +92,12 @@ impl App {
 
     pub fn toast(&self, msg: impl Into<String>) {
         let ui = self.ui();
-        ui.global::<Api>().set_toast(msg.into().into());
+        ui.global::<Api>().set_toast(crate::i18n::tr(&msg.into()).into());
         self.st.borrow_mut().toast_at = Some(Instant::now());
     }
 
     pub fn error(&self, e: impl std::fmt::Display) {
-        self.toast(format!("⚠ {e}"));
+        self.toast(format!("⚠ {}", crate::i18n::tr(&e.to_string())));
     }
 
     /// Exige un second clic dans les 5 secondes pour les actions irréversibles.

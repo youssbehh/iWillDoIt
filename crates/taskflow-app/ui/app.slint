@@ -14,7 +14,7 @@ component ModeButton inherits Rectangle {
     height: 30px;
     width: label.preferred-width + 24px;
     border-radius: 6px;
-    background: active ? Theme.panel : touch.has-hover ? #ffffff88 : transparent;
+    background: active ? Theme.panel : touch.has-hover ? Theme.seg-hover : transparent;
     drop-shadow-blur: active ? 3px : 0;
     drop-shadow-color: #0000001a;
     touch := TouchArea {
@@ -30,7 +30,7 @@ component ModeButton inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "TaskFlow";
+    title: @tr("TaskFlow");
     icon: @image-url("../assets/taskflow-256.png");
     preferred-width: 1280px;
     preferred-height: 800px;
@@ -40,7 +40,9 @@ export component MainWindow inherits Window {
     default-font-size: 13px;
     property <int> quick-rev: Api.quick-add-rev;
     changed quick-rev => { quick.focus(); }
-    init => { Palette.color-scheme = ColorScheme.light; }
+    property <bool> dark-mode: Theme.dark;
+    changed dark-mode => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
 
     HorizontalLayout {
         Rectangle {
@@ -62,7 +64,7 @@ export component MainWindow inherits Window {
                         height: 26px;
                     }
                     if !Api.side-collapsed : Text {
-                        text: "TaskFlow";
+                        text: @tr("TaskFlow");
                         color: #ffffff;
                         font-size: 17px;
                         font-weight: 700;
@@ -84,7 +86,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 NavItem {
-                    text: "Tableau de bord";
+                    text: @tr("Tableau de bord");
                     icon: Icons.dashboard;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 0;
@@ -92,42 +94,42 @@ export component MainWindow inherits Window {
                 }
                 Rectangle { height: 10px; }
                 NavItem {
-                    text: "Toutes les tâches";
+                    text: @tr("Toutes les tâches");
                     icon: Icons.all;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 2;
                     clicked => { Api.navigate(1); Api.set-view(2); }
                 }
                 NavItem {
-                    text: "Aujourd'hui";
+                    text: @tr("Aujourd'hui");
                     icon: Icons.today;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 0;
                     clicked => { Api.navigate(1); Api.set-view(0); }
                 }
                 NavItem {
-                    text: "À venir";
+                    text: @tr("À venir");
                     icon: Icons.upcoming;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 1;
                     clicked => { Api.navigate(1); Api.set-view(1); }
                 }
                 NavItem {
-                    text: "Urgentes";
+                    text: @tr("Urgentes");
                     icon: Icons.urgent;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 3;
                     clicked => { Api.navigate(1); Api.set-view(3); }
                 }
                 NavItem {
-                    text: "Archivées";
+                    text: @tr("Archivées");
                     icon: Icons.archived;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 4;
                     clicked => { Api.navigate(1); Api.set-view(4); }
                 }
                 NavItem {
-                    text: "Corbeille";
+                    text: @tr("Corbeille");
                     icon: Icons.trash;
                     collapsed: Api.side-collapsed;
                     badge: Api.trash-count > 0 ? "" + Api.trash-count : "";
@@ -136,21 +138,21 @@ export component MainWindow inherits Window {
                 }
                 Rectangle { height: 10px; }
                 NavItem {
-                    text: "Clients";
+                    text: @tr("Clients");
                     icon: Icons.clients;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 2;
                     clicked => { Api.navigate(2); }
                 }
                 NavItem {
-                    text: "Projets";
+                    text: @tr("Projets");
                     icon: Icons.projects;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 3;
                     clicked => { Api.navigate(3); }
                 }
                 NavItem {
-                    text: "Paramètres";
+                    text: @tr("Paramètres");
                     icon: Icons.settings;
                     collapsed: Api.side-collapsed;
                     active: Api.page == 4;
@@ -158,7 +160,7 @@ export component MainWindow inherits Window {
                 }
                 Rectangle { height: 10px; }
                 NavItem {
-                    text: "Fenêtre flottante";
+                    text: @tr("Fenêtre flottante");
                     icon: Icons.float;
                     collapsed: Api.side-collapsed;
                     clicked => { Api.show-float(); }
@@ -173,7 +175,7 @@ export component MainWindow inherits Window {
             HorizontalLayout {
                 spacing: 10px;
                 quick := LineEdit {
-                    placeholder-text: "Nouvelle tâche… (Entrée pour l'ajouter)";
+                    placeholder-text: @tr("Nouvelle tâche… (Entrée pour l'ajouter)");
                     horizontal-stretch: 2;
                     accepted(t) => {
                         Api.quick-add(t);
@@ -181,7 +183,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 LineEdit {
-                    placeholder-text: "Rechercher partout…";
+                    placeholder-text: @tr("Rechercher partout…");
                     horizontal-stretch: 1;
                     text: Api.search;
                     edited(t) => { Api.search-changed(t); }
@@ -225,7 +227,7 @@ export component MainWindow inherits Window {
                     }
                 }
                 CheckBox {
-                    text: "Terminées";
+                    text: @tr("Terminées");
                     checked: Api.show-done;
                     toggled => {
                         Api.show-done = self.checked;
@@ -233,23 +235,23 @@ export component MainWindow inherits Window {
                     }
                 }
                 Rectangle {
-                    background: #e5e7eb;
+                    background: Theme.track;
                     border-radius: 8px;
                     width: modes.preferred-width + 6px;
                     modes := HorizontalLayout {
                         padding: 3px;
                         ModeButton {
-                            text: "Liste";
+                            text: @tr("Liste");
                             active: Api.mode == 0;
                             clicked => { Api.set-mode(0); }
                         }
                         ModeButton {
-                            text: "Kanban";
+                            text: @tr("Kanban");
                             active: Api.mode == 1;
                             clicked => { Api.set-mode(1); }
                         }
                         ModeButton {
-                            text: "Tableau blanc";
+                            text: @tr("Tableau blanc");
                             active: Api.mode == 2;
                             clicked => { Api.set-mode(2); }
                         }
@@ -257,7 +259,7 @@ export component MainWindow inherits Window {
                 }
             }
             if Api.page != 1 : Text {
-                text: Api.page == 0 ? "Tableau de bord" : Api.page == 2 ? "Clients" : Api.page == 3 ? "Projets" : "Paramètres";
+                text: Api.page == 0 ? @tr("Tableau de bord") : Api.page == 2 ? @tr("Clients") : Api.page == 3 ? @tr("Projets") : @tr("Paramètres");
                 font-size: 18px;
                 font-weight: 700;
                 color: Theme.text;
@@ -293,7 +295,7 @@ export component MainWindow inherits Window {
 }
 
 export component FloatWindow inherits Window {
-    title: "TaskFlow — flottant";
+    title: @tr("TaskFlow — flottant");
     icon: @image-url("../assets/taskflow-256.png");
     preferred-width: 400px;
     preferred-height: 520px;
@@ -303,9 +305,14 @@ export component FloatWindow inherits Window {
     default-font-size: 13px;
     in-out property <bool> on-top: true;
     always-on-top: on-top;
-    init => { Palette.color-scheme = ColorScheme.light; }
+    property <bool> dark-mode: Theme.dark;
+    changed dark-mode => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
     in-out property <[TaskRow]> tasks;
-    in-out property <int> view: 0;
+    in-out property <bool> v-today: true;
+    in-out property <bool> v-urgent: true;
+    in-out property <bool> v-all;
+    in-out property <bool> v-upcoming;
     in-out property <int> focus-id: -1;
     in-out property <string> focus-title;
     in-out property <string> focus-time;
@@ -321,7 +328,7 @@ export component FloatWindow inherits Window {
     callback focus-step(int);
     callback focus-done();
     callback open-main();
-    callback set-view(int);
+    callback toggle-view(int);
     callback expand(int);
 
     VerticalLayout {
@@ -330,7 +337,7 @@ export component FloatWindow inherits Window {
         HorizontalLayout {
             spacing: 6px;
             Text {
-                text: root.focus-id >= 0 ? "Mode concentration" : "TaskFlow";
+                text: root.focus-id >= 0 ? @tr("Mode concentration") : @tr("TaskFlow");
                 font-weight: 700;
                 color: Theme.text;
                 vertical-alignment: center;
@@ -341,24 +348,24 @@ export component FloatWindow inherits Window {
                 clicked => { root.on-top = !root.on-top; }
             }
             LinkButton {
-                text: "Ouvrir";
+                text: @tr("Ouvrir");
                 clicked => { root.open-main(); }
             }
         }
         if root.focus-id < 0 : Rectangle {
-            background: #e5e7eb;
+            background: Theme.track;
             border-radius: 8px;
             height: 34px;
             HorizontalLayout {
                 padding: 3px;
-                Seg { text: "Aujourd'hui"; font-size: 11px; horizontal-stretch: 1; active: root.view == 0; clicked => { root.set-view(0); } }
-                Seg { text: "Urgentes"; font-size: 11px; horizontal-stretch: 1; active: root.view == 1; clicked => { root.set-view(1); } }
-                Seg { text: "Toutes"; font-size: 11px; horizontal-stretch: 1; active: root.view == 2; clicked => { root.set-view(2); } }
-                Seg { text: "À venir"; font-size: 11px; horizontal-stretch: 1; active: root.view == 3; clicked => { root.set-view(3); } }
+                Seg { text: @tr("Aujourd'hui"); font-size: 11px; horizontal-stretch: 1; active: root.v-today; clicked => { root.toggle-view(0); } }
+                Seg { text: @tr("Urgentes"); font-size: 11px; horizontal-stretch: 1; active: root.v-urgent; clicked => { root.toggle-view(1); } }
+                Seg { text: @tr("Toutes"); font-size: 11px; horizontal-stretch: 1; active: root.v-all; clicked => { root.toggle-view(2); } }
+                Seg { text: @tr("À venir"); font-size: 11px; horizontal-stretch: 1; active: root.v-upcoming; clicked => { root.toggle-view(3); } }
             }
         }
         if root.focus-id < 0 : LineEdit {
-            placeholder-text: "Nouvelle tâche puis Entrée";
+            placeholder-text: @tr("Nouvelle tâche puis Entrée");
             accepted(t) => {
                 root.quick-add(t);
                 self.text = "";
@@ -388,7 +395,7 @@ export component FloatWindow inherits Window {
             }
         }
         if root.focus-id < 0 && root.tasks.length == 0 : Text {
-            text: "Aucune tâche dans cette vue.";
+            text: @tr("Aucune tâche dans cette vue.");
             color: Theme.muted;
             horizontal-alignment: center;
         }
@@ -409,16 +416,16 @@ export component FloatWindow inherits Window {
             HorizontalLayout {
                 spacing: 8px;
                 Button {
-                    text: root.focus-timer ? "Pause" : "Démarrer";
+                    text: root.focus-timer ? @tr("Pause") : @tr("Démarrer");
                     primary: !root.focus-timer;
                     clicked => { root.focus-timer-toggle(); }
                 }
                 Button {
-                    text: "Terminer";
+                    text: @tr("Terminer");
                     clicked => { root.focus-done(); }
                 }
                 Button {
-                    text: "Quitter";
+                    text: @tr("Quitter");
                     clicked => { root.unfocus(); }
                 }
             }

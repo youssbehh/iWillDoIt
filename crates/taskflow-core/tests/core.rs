@@ -234,6 +234,36 @@ fn backup_verify_and_restore() {
 }
 
 #[test]
+fn intraday_backups_are_light_rotated_and_keep_attachments() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = Paths::at(dir.path());
+    let zip;
+    let att_id;
+    {
+        let mut s = Store::open(paths.clone()).unwrap();
+        let id = s.quick_add("Matin").unwrap();
+        att_id = s.add_attachment_bytes(id, "plan.txt", b"plan", None).unwrap();
+        zip = backup::create_intraday_backup(&s).unwrap();
+        assert!(zip.file_name().unwrap().to_string_lossy().starts_with("jour-"));
+        let m = backup::verify_backup(&zip).unwrap();
+        assert!(m.db_only);
+        assert!(backup::data_changed_within(&paths, 5));
+        assert_eq!(backup::last_auto_backup_minutes(&paths), Some(0));
+        s.quick_add("Après-midi").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        backup::create_intraday_backup(&s).unwrap();
+    }
+    assert_eq!(backup::rotate_intraday(&paths, 1).unwrap(), 1);
+    assert_eq!(backup::list_backups(&paths).unwrap().iter().filter(|b| b.file_name.starts_with("jour-")).count(), 1);
+    backup::restore_backup(&paths, &zip).unwrap_err();
+    let latest = backup::list_backups(&paths).unwrap().into_iter().find(|b| b.file_name.starts_with("jour-")).unwrap();
+    backup::restore_backup(&paths, &latest.path).unwrap();
+    let s = Store::open(paths).unwrap();
+    assert_eq!(s.list_tasks(&TaskQuery::default()).unwrap().len(), 2);
+    assert_eq!(s.read_attachment(att_id).unwrap(), b"plan");
+}
+
+#[test]
 fn corrupted_backup_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let bad = dir.path().join("faux.zip");

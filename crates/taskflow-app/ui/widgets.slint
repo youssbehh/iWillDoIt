@@ -103,7 +103,7 @@ export component Seg inherits Rectangle {
     height: 28px;
     width: label.preferred-width + 18px;
     border-radius: 6px;
-    background: active ? Theme.panel : touch.has-hover ? #ffffffaa : transparent;
+    background: active ? Theme.panel : touch.has-hover ? Theme.seg-hover : transparent;
     drop-shadow-blur: active ? 3px : 0;
     drop-shadow-color: #0000001a;
     touch := TouchArea {
@@ -121,7 +121,7 @@ export component Seg inherits Rectangle {
 export component Badge inherits Rectangle {
     in property <string> text;
     in property <color> fg: Theme.muted;
-    in property <color> bg: #f1f2f6;
+    in property <color> bg: Theme.chip-bg;
     height: 18px;
     width: label.preferred-width + 10px;
     border-radius: 4px;
@@ -194,16 +194,16 @@ export component TaskBadges inherits HorizontalLayout {
         bg: Theme.accent-soft;
     }
     if task.subs != "" : Badge {
-        text: "Sous-tâches " + task.subs;
-        fg: #0e7490;
-        bg: #ecfeff;
+        text: @tr("Sous-tâches ") + task.subs;
+        fg: Theme.cyan-fg;
+        bg: Theme.cyan-bg;
     }
-    if task.steps != "" : Badge { text: "Étapes " + task.steps; }
-    if task.files > 0 : Badge { text: "PJ " + task.files; }
+    if task.steps != "" : Badge { text: @tr("Étapes ") + task.steps; }
+    if task.files > 0 : Badge { text: @tr("PJ ") + task.files; }
     if task.timer : Badge {
-        text: "Chrono";
+        text: @tr("Chrono");
         fg: Theme.ok;
-        bg: #dcfce7;
+        bg: Theme.ok-bg;
     }
 }
 
@@ -216,7 +216,7 @@ export component TaskLine inherits Rectangle {
     callback expand();
     height: compact ? 42px : 56px;
     border-radius: 6px;
-    background: selected ? Theme.accent-soft : touch.has-hover ? #f9fafb : task.depth > 0 ? #fbfbfd : Theme.panel;
+    background: selected ? Theme.accent-soft : touch.has-hover ? Theme.hover : task.depth > 0 ? Theme.sub-bg : Theme.panel;
     touch := TouchArea {
         clicked => { root.open(); }
         mouse-cursor: pointer;
@@ -282,11 +282,11 @@ export component TaskLine inherits Rectangle {
                     bg: Theme.prio-color(root.task.priority).with-alpha(0.14);
                 }
                 if root.task.subs != "" : Badge {
-                    text: "Sous-t. " + root.task.subs;
-                    fg: #0e7490;
-                    bg: #ecfeff;
+                    text: @tr("Sous-t. ") + root.task.subs;
+                    fg: Theme.cyan-fg;
+                    bg: Theme.cyan-bg;
                 }
-                if root.task.files > 0 : Badge { text: "PJ " + root.task.files; }
+                if root.task.files > 0 : Badge { text: @tr("PJ ") + root.task.files; }
             }
         }
         if !root.compact : VerticalLayout {

@@ -27,9 +27,9 @@ export component DashboardPage inherits Rectangle {
                         padding: 14px;
                         spacing: 6px;
                         alignment: start;
-                        SectionTitle { text: "Urgentes et critiques"; }
+                        SectionTitle { text: @tr("Urgentes et critiques"); }
                         if Api.urgent-tasks.length == 0 : Text {
-                            text: "Rien d'urgent.";
+                            text: @tr("Rien d'urgent.");
                             color: Theme.muted;
                             font-size: 12px;
                         }
@@ -47,9 +47,9 @@ export component DashboardPage inherits Rectangle {
                         padding: 14px;
                         spacing: 6px;
                         alignment: start;
-                        SectionTitle { text: "Échéances proches"; }
+                        SectionTitle { text: @tr("Échéances proches"); }
                         if Api.soon-tasks.length == 0 : Text {
-                            text: "Aucune échéance dans les 7 jours.";
+                            text: @tr("Aucune échéance dans les 7 jours.");
                             color: Theme.muted;
                             font-size: 12px;
                         }
@@ -68,9 +68,9 @@ export component DashboardPage inherits Rectangle {
                     padding: 14px;
                     spacing: 6px;
                     alignment: start;
-                    SectionTitle { text: "Tâches récentes"; }
+                    SectionTitle { text: @tr("Tâches récentes"); }
                     if Api.recent-tasks.length == 0 : Text {
-                        text: "Aucune tâche pour l'instant.";
+                        text: @tr("Aucune tâche pour l'instant.");
                         color: Theme.muted;
                         font-size: 12px;
                     }
@@ -109,11 +109,11 @@ export component ClientsPage inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     LineEdit {
-                        placeholder-text: "Rechercher un client";
+                        placeholder-text: @tr("Rechercher un client");
                         edited(t) => { Api.client-search(t); }
                     }
                     Button {
-                        text: "+ Nouveau";
+                        text: @tr("+ Nouveau");
                         clicked => { Api.client-new(); }
                     }
                 }
@@ -121,7 +121,7 @@ export component ClientsPage inherits Rectangle {
                     for c[i] in Api.clients : Rectangle {
                         height: 50px;
                         border-radius: 6px;
-                        background: Api.client-selected == i ? Theme.accent-soft : ct.has-hover ? #f9fafb : transparent;
+                        background: Api.client-selected == i ? Theme.accent-soft : ct.has-hover ? Theme.hover : transparent;
                         ct := TouchArea {
                             clicked => { Api.client-select(i); }
                             mouse-cursor: pointer;
@@ -136,7 +136,7 @@ export component ClientsPage inherits Rectangle {
                                 overflow: elide;
                             }
                             Text {
-                                text: (c.company != "" ? c.company + " · " : "") + c.open + " ouverte(s) / " + c.total;
+                                text: (c.company != "" ? c.company + " · " : "") + c.open + @tr(" ouverte(s) / ") + c.total;
                                 font-size: 11px;
                                 color: Theme.muted;
                                 overflow: elide;
@@ -153,13 +153,13 @@ export component ClientsPage inherits Rectangle {
                 spacing: 8px;
                 HorizontalLayout {
                     spacing: 8px;
-                    name-edit := LineEdit { placeholder-text: "Nom"; }
-                    company-edit := LineEdit { placeholder-text: "Société"; }
+                    name-edit := LineEdit { placeholder-text: @tr("Nom"); }
+                    company-edit := LineEdit { placeholder-text: @tr("Société"); }
                 }
                 HorizontalLayout {
                     spacing: 8px;
-                    email-edit := LineEdit { placeholder-text: "E-mail"; }
-                    phone-edit := LineEdit { placeholder-text: "Téléphone"; }
+                    email-edit := LineEdit { placeholder-text: @tr("E-mail"); }
+                    phone-edit := LineEdit { placeholder-text: @tr("Téléphone"); }
                 }
                 desc-edit := TextEdit {
                     height: 70px;
@@ -169,20 +169,20 @@ export component ClientsPage inherits Rectangle {
                     spacing: 8px;
                     alignment: end;
                     Button {
-                        text: "Supprimer le client";
+                        text: @tr("Supprimer le client");
                         clicked => { Api.client-delete(); }
                     }
                     Button {
-                        text: "Voir dans les tâches";
+                        text: @tr("Voir dans les tâches");
                         clicked => { Api.open-filtered(0, Api.client-selected + 1); }
                     }
                     Button {
-                        text: "Enregistrer";
+                        text: @tr("Enregistrer");
                         primary: true;
                         clicked => { Api.client-save(name-edit.text, company-edit.text, email-edit.text, phone-edit.text, desc-edit.text); }
                     }
                 }
-                SectionTitle { text: "Tâches du client"; }
+                SectionTitle { text: @tr("Tâches du client"); }
                 ListView {
                     for t in Api.client-tasks : VerticalLayout {
                         padding-bottom: 4px;
@@ -199,7 +199,7 @@ export component ClientsPage inherits Rectangle {
                 background: Theme.panel;
                 border-radius: 8px;
                 Text {
-                    text: "Sélectionnez un client ou créez-en un.";
+                    text: @tr("Sélectionnez un client ou créez-en un.");
                     color: Theme.muted;
                 }
             }
@@ -225,14 +225,14 @@ export component ProjectsPage inherits Rectangle {
                 padding: 12px;
                 spacing: 8px;
                 Button {
-                    text: "+ Nouveau projet";
+                    text: @tr("+ Nouveau projet");
                     clicked => { Api.project-new(); }
                 }
                 ListView {
                     for p[i] in Api.projects : Rectangle {
                         height: 46px;
                         border-radius: 6px;
-                        background: Api.project-selected == i ? Theme.accent-soft : pt.has-hover ? #f9fafb : transparent;
+                        background: Api.project-selected == i ? Theme.accent-soft : pt.has-hover ? Theme.hover : transparent;
                         pt := TouchArea {
                             clicked => { Api.project-select(i); }
                             mouse-cursor: pointer;
@@ -258,7 +258,7 @@ export component ProjectsPage inherits Rectangle {
                                     overflow: elide;
                                 }
                                 Text {
-                                    text: Api.project-status-names[p.status-index] + " · " + p.open + " ouverte(s) / " + p.total;
+                                    text: Api.project-status-names[p.status-index] + " · " + p.open + @tr(" ouverte(s) / ") + p.total;
                                     font-size: 11px;
                                     color: Theme.muted;
                                 }
@@ -275,7 +275,7 @@ export component ProjectsPage inherits Rectangle {
                 spacing: 8px;
                 HorizontalLayout {
                     spacing: 8px;
-                    pname := LineEdit { placeholder-text: "Nom du projet"; }
+                    pname := LineEdit { placeholder-text: @tr("Nom du projet"); }
                     pstatus := ComboBox {
                         width: 160px;
                         model: Api.project-status-names;
@@ -289,20 +289,20 @@ export component ProjectsPage inherits Rectangle {
                     spacing: 8px;
                     alignment: end;
                     Button {
-                        text: "Supprimer le projet";
+                        text: @tr("Supprimer le projet");
                         clicked => { Api.project-delete(); }
                     }
                     Button {
-                        text: "Voir dans les tâches";
+                        text: @tr("Voir dans les tâches");
                         clicked => { Api.open-filtered(Api.project-selected + 1, 0); }
                     }
                     Button {
-                        text: "Enregistrer";
+                        text: @tr("Enregistrer");
                         primary: true;
                         clicked => { Api.project-save(pname.text, pdesc.text, pstatus.current-index); }
                     }
                 }
-                SectionTitle { text: "Tâches du projet"; }
+                SectionTitle { text: @tr("Tâches du projet"); }
                 ListView {
                     for t in Api.project-tasks : VerticalLayout {
                         padding-bottom: 4px;
@@ -319,7 +319,7 @@ export component ProjectsPage inherits Rectangle {
                 background: Theme.panel;
                 border-radius: 8px;
                 Text {
-                    text: "Sélectionnez un projet ou créez-en un.";
+                    text: @tr("Sélectionnez un projet ou créez-en un.");
                     color: Theme.muted;
                 }
             }
@@ -344,44 +344,44 @@ export component SettingsPage inherits Rectangle {
             spacing: 14px;
             alignment: start;
             Block {
-                title: "Claude Code (serveur MCP local, sans réseau)";
+                title: @tr("Claude Code (serveur MCP local, sans réseau)");
                 Switch {
-                    text: "Autoriser Claude Code à accéder à TaskFlow";
+                    text: @tr("Autoriser Claude Code à accéder à TaskFlow");
                     checked: Api.mcp-enabled;
                     toggled => { Api.mcp-changed(self.checked, Api.mcp-permission, Api.mcp-destructive, Api.mcp-log-reads); }
                 }
                 HorizontalLayout {
                     spacing: 8px;
                     Text {
-                        text: "Permission";
+                        text: @tr("Permission");
                         vertical-alignment: center;
                         color: Theme.text;
                         font-size: 13px;
                     }
                     ComboBox {
                         width: 220px;
-                        model: ["Lecture seule", "Lecture et écriture"];
+                        model: [@tr("Lecture seule"), @tr("Lecture et écriture")];
                         current-index: Api.mcp-permission;
                         selected => { Api.mcp-changed(Api.mcp-enabled, self.current-index, Api.mcp-destructive, Api.mcp-log-reads); }
                     }
                 }
                 Switch {
-                    text: "Autoriser la mise à la corbeille par Claude (avec confirmation)";
+                    text: @tr("Autoriser la mise à la corbeille par Claude (avec confirmation)");
                     checked: Api.mcp-destructive;
                     toggled => { Api.mcp-changed(Api.mcp-enabled, Api.mcp-permission, self.checked, Api.mcp-log-reads); }
                 }
                 Switch {
-                    text: "Journaliser aussi les lectures";
+                    text: @tr("Journaliser aussi les lectures");
                     checked: Api.mcp-log-reads;
                     toggled => { Api.mcp-changed(Api.mcp-enabled, Api.mcp-permission, Api.mcp-destructive, self.checked); }
                 }
                 Text {
-                    text: "Commande à lancer une fois dans un terminal pour enregistrer le serveur :";
+                    text: @tr("Commande à lancer une fois dans un terminal pour enregistrer le serveur :");
                     font-size: 12px;
                     color: Theme.muted;
                 }
                 Rectangle {
-                    background: #f3f4f6;
+                    background: Theme.code-bg;
                     border-radius: 6px;
                     height: cmd.preferred-height + 16px;
                     cmd := Text {
@@ -398,7 +398,7 @@ export component SettingsPage inherits Rectangle {
                     spacing: 8px;
                     alignment: start;
                     Button {
-                        text: "Copier la commande";
+                        text: @tr("Copier la commande");
                         clicked => { Api.copy-mcp-command(); }
                     }
                     Text {
@@ -408,9 +408,9 @@ export component SettingsPage inherits Rectangle {
                         vertical-alignment: center;
                     }
                 }
-                SectionTitle { text: "Dernières actions de Claude Code"; }
+                SectionTitle { text: @tr("Dernières actions de Claude Code"); }
                 if Api.ai-history.length == 0 : Text {
-                    text: "Aucune action pour l'instant.";
+                    text: @tr("Aucune action pour l'instant.");
                     color: Theme.muted;
                     font-size: 12px;
                 }
@@ -432,48 +432,192 @@ export component SettingsPage inherits Rectangle {
                 }
             }
             Block {
-                title: "Démarrage et fenêtres";
+                title: @tr("Mises à jour et nouveautés");
+                Text {
+                    text: @tr("Version installée : ") + Api.app-version;
+                    font-size: 13px;
+                    color: Theme.text;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: @tr("Dépôt GitHub");
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        color: Theme.text;
+                    }
+                    repo-edit := LineEdit {
+                        text: Api.update-repo;
+                        placeholder-text: @tr("propriétaire/projet");
+                        accepted => { Api.update-repo-changed(self.text); }
+                    }
+                    Button {
+                        text: @tr("Enregistrer");
+                        clicked => { Api.update-repo-changed(repo-edit.text); }
+                    }
+                    Button {
+                        text: @tr("Vérifier maintenant");
+                        clicked => { Api.update-check(); }
+                    }
+                }
                 Switch {
-                    text: "Lancer TaskFlow avec Windows (rappels toujours actifs)";
+                    text: @tr("Vérifier au démarrage (seul accès à Internet de l'application)");
+                    checked: Api.update-auto;
+                    toggled => { Api.update-auto-changed(self.checked); }
+                }
+                if Api.update-status != "" : Text {
+                    text: Api.update-status;
+                    font-size: 12px;
+                    color: Api.update-available ? Theme.accent : Theme.muted;
+                    wrap: word-wrap;
+                }
+                if Api.update-available : Rectangle {
+                    background: Theme.accent-soft;
+                    border-radius: 6px;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 8px;
+                        Text {
+                            text: Api.update-notes;
+                            wrap: word-wrap;
+                            font-size: 12px;
+                            color: Theme.text;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                text: @tr("Installer et redémarrer");
+                                primary: true;
+                                clicked => { Api.update-install(); }
+                            }
+                        }
+                    }
+                }
+                SectionTitle { text: @tr("Nouveautés"); }
+                Rectangle {
+                    background: Theme.code-bg;
+                    border-radius: 6px;
+                    height: 220px;
+                    ScrollView {
+                        content-height: changelog-text.preferred-height + 20px;
+                        changelog-text := Text {
+                            x: 10px;
+                            y: 10px;
+                            width: parent.width - 20px;
+                            text: Api.changelog;
+                            wrap: word-wrap;
+                            font-size: 12px;
+                            color: Theme.text;
+                        }
+                    }
+                }
+            }
+            Block {
+                title: @tr("Autres assistants IA (même serveur MCP local)");
+                Text {
+                    text: @tr("Configurer écrit TaskFlow dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. Les permissions ci-dessus s'appliquent à tous. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : il ne peut pas joindre TaskFlow, qui reste sur votre poste.");
+                    wrap: word-wrap;
+                    font-size: 12px;
+                    color: Theme.muted;
+                }
+                for c[i] in Api.ai-clients : HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Text {
+                            text: c.name;
+                            font-size: 13px;
+                            color: Theme.text;
+                        }
+                        Text {
+                            text: (c.configured ? @tr("Configuré · ") : "") + c.path;
+                            font-size: 11px;
+                            color: c.configured ? Theme.ok : Theme.muted;
+                            overflow: elide;
+                        }
+                    }
+                    Button {
+                        text: c.configured ? @tr("Reconfigurer") : @tr("Configurer");
+                        clicked => { Api.ai-configure(i); }
+                    }
+                    Button {
+                        text: @tr("Copier la configuration");
+                        clicked => { Api.ai-copy(i); }
+                    }
+                }
+            }
+            Block {
+                title: @tr("Démarrage et fenêtres");
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: @tr("Thème");
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        color: Theme.text;
+                    }
+                    ComboBox {
+                        width: 220px;
+                        model: [@tr("Comme Windows"), @tr("Clair"), @tr("Sombre (mode nuit)")];
+                        current-index: Api.theme-index;
+                        selected => { Api.theme-changed(self.current-index); }
+                    }
+                    Text {
+                        text: @tr("Langue");
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        color: Theme.text;
+                    }
+                    ComboBox {
+                        width: 140px;
+                        model: ["Français", "English"];
+                        current-index: Api.lang-index;
+                        selected => { Api.lang-changed(self.current-index); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                Switch {
+                    text: @tr("Lancer TaskFlow avec Windows (rappels toujours actifs)");
                     checked: Api.autostart;
                     toggled => { Api.autostart-changed(self.checked); }
                 }
                 Switch {
-                    text: "Fenêtre flottante toujours au premier plan";
+                    text: @tr("Fenêtre flottante toujours au premier plan");
                     checked: Api.float-on-top;
                     toggled => { Api.float-on-top-changed(self.checked); }
                 }
                 HorizontalLayout {
                     spacing: 8px;
                     Text {
-                        text: "Raccourcis globaux";
+                        text: @tr("Raccourcis globaux");
                         vertical-alignment: center;
                         font-size: 13px;
                         color: Theme.text;
                     }
                     hk-add := LineEdit {
                         text: Api.hotkey-add;
-                        placeholder-text: "Nouvelle tâche";
+                        placeholder-text: @tr("Nouvelle tâche");
                     }
                     hk-float := LineEdit {
                         text: Api.hotkey-float;
-                        placeholder-text: "Fenêtre flottante";
+                        placeholder-text: @tr("Fenêtre flottante");
                     }
                     Button {
-                        text: "Appliquer";
+                        text: @tr("Appliquer");
                         clicked => { Api.save-hotkeys(hk-add.text, hk-float.text); }
                     }
                 }
                 HorizontalLayout {
                     alignment: start;
                     Button {
-                        text: "Ouvrir la fenêtre flottante";
+                        text: @tr("Ouvrir la fenêtre flottante");
                         clicked => { Api.show-float(); }
                     }
                 }
             }
             Block {
-                title: "Statuts";
+                title: @tr("Statuts");
                 for s in Api.statuses : HorizontalLayout {
                     spacing: 8px;
                     se := LineEdit {
@@ -481,12 +625,12 @@ export component SettingsPage inherits Rectangle {
                         accepted => { Api.status-rename(s.id, self.text); }
                     }
                     Button {
-                        text: "Supprimer";
+                        text: @tr("Supprimer");
                         clicked => { Api.status-delete(s.id); }
                     }
                 }
                 LineEdit {
-                    placeholder-text: "Nouveau statut puis Entrée";
+                    placeholder-text: @tr("Nouveau statut puis Entrée");
                     accepted => {
                         Api.status-add(self.text);
                         self.text = "";
@@ -494,9 +638,9 @@ export component SettingsPage inherits Rectangle {
                 }
             }
             Block {
-                title: "Modèles de tâches";
+                title: @tr("Modèles de tâches");
                 if Api.templates.length == 0 : Text {
-                    text: "Ouvrez une tâche puis « Modèle » pour en créer un.";
+                    text: @tr("Ouvrez une tâche puis « Modèle » pour en créer un.");
                     color: Theme.muted;
                     font-size: 12px;
                 }
@@ -509,19 +653,19 @@ export component SettingsPage inherits Rectangle {
                         color: Theme.text;
                     }
                     Button {
-                        text: "Créer une tâche";
+                        text: @tr("Créer une tâche");
                         clicked => { Api.template-use(t.id); }
                     }
                     Button {
-                        text: "Supprimer";
+                        text: @tr("Supprimer");
                         clicked => { Api.template-delete(t.id); }
                     }
                 }
             }
             Block {
-                title: "Données et sauvegardes";
+                title: @tr("Données et sauvegardes");
                 Text {
-                    text: "Dossier des données : " + Api.data-folder;
+                    text: @tr("Dossier des données : ") + Api.data-folder;
                     font-size: 12px;
                     color: Theme.muted;
                     wrap: word-wrap;
@@ -535,20 +679,20 @@ export component SettingsPage inherits Rectangle {
                     spacing: 8px;
                     alignment: start;
                     Button {
-                        text: "Sauvegarder maintenant";
+                        text: @tr("Sauvegarder maintenant");
                         primary: true;
                         clicked => { Api.backup-now(); }
                     }
                     Button {
-                        text: "Ouvrir le dossier";
+                        text: @tr("Ouvrir le dossier");
                         clicked => { Api.open-data-folder(); }
                     }
                     Button {
-                        text: "Importer une tâche…";
+                        text: @tr("Importer une tâche…");
                         clicked => { Api.import-task(); }
                     }
                     Button {
-                        text: "Vider la corbeille (" + Api.trash-count + ")";
+                        text: @tr("Vider la corbeille (") + Api.trash-count + ")";
                         clicked => { Api.empty-trash(); }
                     }
                 }
@@ -570,11 +714,11 @@ export component SettingsPage inherits Rectangle {
                         overflow: elide;
                     }
                     LinkButton {
-                        text: "Vérifier";
+                        text: @tr("Vérifier");
                         clicked => { Api.backup-verify(b.id); }
                     }
                     LinkButton {
-                        text: "Restaurer";
+                        text: @tr("Restaurer");
                         fg: Theme.danger;
                         clicked => { Api.backup-restore(b.id); }
                     }

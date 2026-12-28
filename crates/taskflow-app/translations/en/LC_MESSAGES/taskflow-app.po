@@ -1,0 +1,773 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " ouverte(s) / "
+msgstr " open / "
+
+msgid "+ Nouveau"
+msgstr "+ New"
+
+msgid "+ Nouveau projet"
+msgstr "+ New project"
+
+msgid "+ Nouveau tableau"
+msgstr "+ New board"
+
+msgid "Actif"
+msgstr "Active"
+
+msgid "Ajouter la note"
+msgstr "Add note"
+
+msgid "Ajouter les tâches ouvertes"
+msgstr "Add open tasks"
+
+msgid "Ajouter une étiquette puis Entrée"
+msgstr "Add a tag, then Enter"
+
+msgid "Annuler"
+msgstr "Undo"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Archivé"
+msgstr "Archived"
+
+msgid "Archivées"
+msgstr "Archived"
+
+msgid "Arrêter le chronomètre"
+msgstr "Stop timer"
+
+msgid "Au tableau"
+msgstr "To board"
+
+msgid "Aucune action pour l'instant."
+msgstr "No actions yet."
+
+msgid "Aucune tâche dans cette vue."
+msgstr "No tasks in this view."
+
+msgid "Aucune tâche ici. Tapez un titre ci-dessus puis Entrée."
+msgstr "No tasks here. Type a title above, then press Enter."
+
+msgid "Aucune tâche pour l'instant."
+msgstr "No tasks yet."
+
+msgid "Aucune échéance dans les 7 jours."
+msgstr "Nothing due in the next 7 days."
+
+msgid "Aujourd'hui"
+msgstr "Today"
+
+msgid "Autoriser Claude Code à accéder à TaskFlow"
+msgstr "Allow Claude Code to access TaskFlow"
+
+msgid "Autoriser la mise à la corbeille par Claude (avec confirmation)"
+msgstr "Allow Claude to move tasks to the trash (with confirmation)"
+
+msgid "Autres assistants IA (même serveur MCP local)"
+msgstr "Other AI assistants (same local MCP server)"
+
+msgid "Basse"
+msgstr "Low"
+
+msgid "Chrono"
+msgstr "Timer"
+
+msgid "Clair"
+msgstr "Light"
+
+msgid "Claude Code (serveur MCP local, sans réseau)"
+msgstr "Claude Code (local MCP server, no network)"
+
+msgid "Clients"
+msgstr "Clients"
+
+msgid "Cliquez maintenant sur la tâche d'arrivée"
+msgstr "Now click the target task"
+
+msgid "Cliquez sur la tâche de départ, puis sur celle d'arrivée"
+msgstr "Click the source task, then the target task"
+
+msgid "Cliquez sur un dessin pour l'effacer"
+msgstr "Click a drawing to erase it"
+
+msgid "Coller (Ctrl+V)"
+msgstr "Paste (Ctrl+V)"
+
+msgid "Commande à lancer une fois dans un terminal pour enregistrer le serveur :"
+msgstr "Command to run once in a terminal to register the server:"
+
+msgid "Comme Windows"
+msgstr "Same as Windows"
+
+msgid "Commentaire · "
+msgstr "Comment · "
+
+msgid "Concentration"
+msgstr "Focus"
+
+msgid "Configurer"
+msgstr "Set up"
+
+msgid "Configurer écrit TaskFlow dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. Les permissions ci-dessus s'appliquent à tous. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : il ne peut pas joindre TaskFlow, qui reste sur votre poste."
+msgstr "Set up writes TaskFlow into the assistant's file (a .bak copy is kept); then restart the assistant. The permissions above apply to all of them. ChatGPT only accepts online MCP servers (HTTPS): it cannot reach TaskFlow, which stays on your computer."
+
+msgid "Configuré · "
+msgstr "Set up · "
+
+msgid "Copier la commande"
+msgstr "Copy command"
+
+msgid "Copier la configuration"
+msgstr "Copy configuration"
+
+msgid "Copier le texte"
+msgstr "Copy text"
+
+msgid "Corbeille"
+msgstr "Trash"
+
+msgid "Crayon"
+msgstr "Pen"
+
+msgid "Critique"
+msgstr "Critical"
+
+msgid "Création"
+msgstr "Created"
+
+msgid "Créer une tâche"
+msgstr "Create a task"
+
+msgid "Créée le "
+msgstr "Created on "
+
+msgid "Ctrl+V colle une capture · glisser-déposer accepté"
+msgstr "Ctrl+V pastes a screenshot · drag and drop works"
+
+msgid "Dans la corbeille"
+msgstr "In the trash"
+
+msgid "Dernières actions de Claude Code"
+msgstr "Latest Claude Code actions"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Données et sauvegardes"
+msgstr "Data and backups"
+
+msgid "Dossier"
+msgstr "Folder"
+
+msgid "Dossier des données : "
+msgstr "Data folder: "
+
+msgid "Démarrage et fenêtres"
+msgstr "Startup and windows"
+
+msgid "Démarrer"
+msgstr "Start"
+
+msgid "Démarrer le chronomètre"
+msgstr "Start timer"
+
+msgid "Déplacer"
+msgstr "Move"
+
+msgid "Dépôt GitHub"
+msgstr "GitHub repository"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Effacer les dessins"
+msgstr "Clear drawings"
+
+msgid "Ellipse"
+msgstr "Ellipse"
+
+msgid "En pause"
+msgstr "On hold"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Exporter PNG"
+msgstr "Export PNG"
+
+msgid "Exporter SVG"
+msgstr "Export SVG"
+
+msgid "Faites glisser un dessin pour le déplacer"
+msgstr "Drag a drawing to move it"
+
+msgid "Fenêtre flottante"
+msgstr "Floating window"
+
+msgid "Fenêtre flottante toujours au premier plan"
+msgstr "Floating window always on top"
+
+msgid "Fermer ✕"
+msgstr "Close ✕"
+
+msgid "Fin"
+msgstr "Thin"
+
+msgid "Flèche"
+msgstr "Arrow"
+
+msgid "Gomme"
+msgstr "Eraser"
+
+msgid "HH:MM"
+msgstr "HH:MM"
+
+msgid "Haute"
+msgstr "High"
+
+msgid "Heure"
+msgstr "Time"
+
+msgid "Historique"
+msgstr "History"
+
+msgid "Importer une tâche…"
+msgstr "Import a task…"
+
+msgid "Installer et redémarrer"
+msgstr "Install and restart"
+
+msgid "Intelligent"
+msgstr "Smart"
+
+msgid "JJ/MM/AAAA, demain, +3"
+msgstr "DD/MM/YYYY, tomorrow, +3"
+
+msgid "JSON…"
+msgstr "JSON…"
+
+msgid "Joindre un fichier…"
+msgstr "Attach a file…"
+
+msgid "Journaliser aussi les lectures"
+msgstr "Also log reads"
+
+msgid "Kanban"
+msgstr "Kanban"
+
+msgid "La corbeille est vide."
+msgstr "The trash is empty."
+
+msgid "Lancer TaskFlow avec Windows (rappels toujours actifs)"
+msgstr "Start TaskFlow with Windows (reminders always on)"
+
+msgid "Lecture et écriture"
+msgstr "Read and write"
+
+msgid "Lecture seule"
+msgstr "Read only"
+
+msgid "Lien"
+msgstr "Link"
+
+msgid "Ligne"
+msgstr "Line"
+
+msgid "Liste"
+msgstr "List"
+
+msgid "Mettre à la corbeille"
+msgstr "Move to trash"
+
+msgid "Mises à jour et nouveautés"
+msgstr "Updates and what's new"
+
+msgid "Mode concentration"
+msgstr "Focus mode"
+
+msgid "Modification"
+msgstr "Updated"
+
+msgid "Modèle"
+msgstr "Template"
+
+msgid "Modèles de tâches"
+msgstr "Task templates"
+
+msgid "Moyen"
+msgstr "Medium"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Nom du projet"
+msgstr "Project name"
+
+msgid "Normale"
+msgstr "Normal"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Nouveau statut puis Entrée"
+msgstr "New status, then Enter"
+
+msgid "Nouveautés"
+msgstr "What's new"
+
+msgid "Nouvelle sous-tâche puis Entrée"
+msgstr "New subtask, then Enter"
+
+msgid "Nouvelle tâche"
+msgstr "New task"
+
+msgid "Nouvelle tâche puis Entrée"
+msgstr "New task, then Enter"
+
+msgid "Nouvelle tâche… (Entrée pour l'ajouter)"
+msgstr "New task… (Enter to add)"
+
+msgid "Nouvelle étape puis Entrée"
+msgstr "New step, then Enter"
+
+msgid "Ouvrez une tâche puis « Modèle » pour en créer un."
+msgstr "Open a task, then click “Template” to create one."
+
+msgid "Ouvrir"
+msgstr "Open"
+
+msgid "Ouvrir la fenêtre flottante"
+msgstr "Open the floating window"
+
+msgid "Ouvrir le dossier"
+msgstr "Open folder"
+
+msgid "PJ "
+msgstr "Files "
+
+msgid "Paramètres"
+msgstr "Settings"
+
+msgid "Partager"
+msgstr "Share"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Permission"
+msgstr "Permission"
+
+msgid "Pièces jointes"
+msgstr "Attachments"
+
+msgid "Priorité"
+msgstr "Priority"
+
+msgid "Projet"
+msgstr "Project"
+
+msgid "Projets"
+msgstr "Projects"
+
+msgid "Quitter"
+msgstr "Exit"
+
+msgid "Raccourcis globaux"
+msgstr "Global shortcuts"
+
+msgid "Rappel le JJ/MM/AAAA HH:MM puis Entrée"
+msgstr "Reminder on DD/MM/YYYY HH:MM, then Enter"
+
+msgid "Rappels"
+msgstr "Reminders"
+
+msgid "Rechercher partout…"
+msgstr "Search everywhere…"
+
+msgid "Rechercher un client"
+msgstr "Search clients"
+
+msgid "Reconfigurer"
+msgstr "Set up again"
+
+msgid "Rectangle"
+msgstr "Rectangle"
+
+msgid "Restaurer"
+msgstr "Restore"
+
+msgid "Rien d'urgent."
+msgstr "Nothing urgent."
+
+msgid "Sauvegarder maintenant"
+msgstr "Back up now"
+
+msgid "Société"
+msgstr "Company"
+
+msgid "Sombre (mode nuit)"
+msgstr "Dark (night mode)"
+
+msgid "Sous-t. "
+msgstr "Sub. "
+
+msgid "Sous-tâches"
+msgstr "Subtasks"
+
+msgid "Sous-tâches "
+msgstr "Subtasks "
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Statuts"
+msgstr "Statuses"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Supprimer définitivement"
+msgstr "Delete permanently"
+
+msgid "Supprimer le client"
+msgstr "Delete client"
+
+msgid "Supprimer le projet"
+msgstr "Delete project"
+
+msgid "Supprimer le tableau"
+msgstr "Delete board"
+
+msgid "Sélection"
+msgstr "Select"
+
+msgid "Sélectionnez un client ou créez-en un."
+msgstr "Select a client or create one."
+
+msgid "Sélectionnez un projet ou créez-en un."
+msgstr "Select a project or create one."
+
+msgid "Tableau blanc"
+msgstr "Whiteboard"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Tableau vide : ajoutez vos tâches ouvertes, dessinez, reliez les tâches entre elles…"
+msgstr "Empty board: add your open tasks, draw, link tasks together…"
+
+msgid "TaskFlow"
+msgstr "TaskFlow"
+
+msgid "TaskFlow — flottant"
+msgstr "TaskFlow — floating"
+
+msgid "Temps passé"
+msgstr "Time spent"
+
+msgid "Terminer"
+msgstr "Complete"
+
+msgid "Terminé"
+msgstr "Done"
+
+msgid "Terminées"
+msgstr "Completed"
+
+msgid "Texte"
+msgstr "Text"
+
+msgid "Texte à placer, puis cliquez sur le tableau"
+msgstr "Text to place, then click on the board"
+
+msgid "Thème"
+msgstr "Theme"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid "Toutes les tâches"
+msgstr "All tasks"
+
+msgid "Tâches du client"
+msgstr "Client tasks"
+
+msgid "Tâches du projet"
+msgstr "Project tasks"
+
+msgid "Tâches récentes"
+msgstr "Recent tasks"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Urgente"
+msgstr "Urgent"
+
+msgid "Urgentes"
+msgstr "Urgent"
+
+msgid "Urgentes et critiques"
+msgstr "Urgent and critical"
+
+msgid "Version installée : "
+msgstr "Installed version: "
+
+msgid "Vider la corbeille ("
+msgstr "Empty trash ("
+
+msgid "Voir dans les tâches"
+msgstr "Show in tasks"
+
+msgid "Vérifier"
+msgstr "Verify"
+
+msgid "Vérifier au démarrage (seul accès à Internet de l'application)"
+msgstr "Check at startup (the app's only Internet access)"
+
+msgid "Vérifier maintenant"
+msgstr "Check now"
+
+msgid "ZIP…"
+msgstr "ZIP…"
+
+msgid "propriétaire/projet"
+msgstr "owner/project"
+
+msgid "À venir"
+msgstr "Upcoming"
+
+msgid "Échéance"
+msgstr "Due date"
+
+msgid "Échéances proches"
+msgstr "Due soon"
+
+msgid "Épais"
+msgstr "Thick"
+
+msgid "Étapes"
+msgstr "Steps"
+
+msgid "Étapes "
+msgstr "Steps "
+
+msgid "Étiquettes"
+msgstr "Tags"
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Tous les projets"
+msgstr "All projects"
+
+msgid "Aucun projet"
+msgstr "No project"
+
+msgid "Tous les clients"
+msgstr "All clients"
+
+msgid "Ajouter un client…"
+msgstr "Add a client…"
+
+msgid "Tâches ouvertes"
+msgstr "Open tasks"
+
+msgid "À faire aujourd'hui"
+msgstr "Due today"
+
+msgid "En retard"
+msgstr "Overdue"
+
+msgid "En cours"
+msgstr "In progress"
+
+msgid "Terminées (7 j)"
+msgstr "Completed (7 d)"
+
+msgid "Dernière connexion : {}, {}"
+msgstr "Last connection: {}, {}"
+
+msgid "Dernière connexion : {}"
+msgstr "Last connection: {}"
+
+msgid "Claude Code ne s'est pas encore connecté."
+msgstr "Claude Code has not connected yet."
+
+msgid "Aucune sauvegarde pour l'instant."
+msgstr "No backups yet."
+
+msgid "Dernière sauvegarde complète : il y a moins d'une heure. Chaque jour une complète (10 gardées) et, dans la journée, la base toutes les 30 min si elle change (12 gardées)."
+msgstr "Last full backup: less than an hour ago. One full backup each day (10 kept) and, during the day, the database every 30 min when it changes (12 kept)."
+
+msgid "Dernière sauvegarde complète : il y a {} h. Chaque jour une complète (10 gardées) et, dans la journée, la base toutes les 30 min si elle change (12 gardées)."
+msgstr "Last full backup: {} h ago. One full backup each day (10 kept) and, during the day, the database every 30 min when it changes (12 kept)."
+
+msgid "Aucun dessin à annuler."
+msgstr "Nothing to undo."
+
+msgid "Capture collée dans les pièces jointes."
+msgstr "Screenshot pasted into the attachments."
+
+msgid "Cette tâche est déjà sur le tableau blanc."
+msgstr "This task is already on the whiteboard."
+
+msgid "Client enregistré."
+msgstr "Client saved."
+
+msgid "Cliquez sur un post-it."
+msgstr "Click a sticky note."
+
+msgid "Commande copiée : collez-la dans un terminal, une seule fois."
+msgstr "Command copied: paste it into a terminal, once."
+
+msgid "Configuration pour {} copiée."
+msgstr "Configuration for {} copied."
+
+msgid "Dépôt enregistré."
+msgstr "Repository saved."
+
+msgid "Enregistré."
+msgstr "Saved."
+
+msgid "Exportée : {}"
+msgstr "Exported: {}"
+
+msgid "Fichier exécutable : affiché dans l'Explorateur sans être lancé."
+msgstr "Executable file: shown in Explorer without being run."
+
+msgid "Fichier joint : {}"
+msgstr "File attached: {}"
+
+msgid "Image exportée (partie visible) : {}"
+msgstr "Image exported (visible part): {}"
+
+msgid "Indiquez d'abord le dépôt GitHub (propriétaire/projet)."
+msgstr "First enter the GitHub repository (owner/project)."
+
+msgid "Le presse-papiers ne contient ni image ni chemin de fichier."
+msgstr "The clipboard holds neither an image nor a file path."
+
+msgid "Mise à jour impossible : {}"
+msgstr "Update failed: {}"
+
+msgid "Modèle « {} » enregistré (Paramètres → Modèles)."
+msgstr "Template “{}” saved (Settings → Templates)."
+
+msgid "Nouveau tableau créé."
+msgstr "New board created."
+
+msgid "Nouvelle version {} disponible."
+msgstr "New version {} available."
+
+msgid "Ouvrez d'abord une tâche pour y joindre le fichier."
+msgstr "Open a task first to attach the file to it."
+
+msgid "Projet enregistré."
+msgstr "Project saved."
+
+msgid "Recherche d'une mise à jour…"
+msgstr "Checking for updates…"
+
+msgid "Sauvegarde créée : {}"
+msgstr "Backup created: {}"
+
+msgid "Sauvegarde intacte : base et fichiers vérifiés."
+msgstr "Backup intact: database and files verified."
+
+msgid "Statut renommé."
+msgstr "Status renamed."
+
+msgid "Tableau exporté : {}"
+msgstr "Board exported: {}"
+
+msgid "TaskFlow est à jour : version {}."
+msgstr "TaskFlow is up to date: version {}."
+
+msgid "TaskFlow {} est disponible : Paramètres → Mises à jour."
+msgstr "TaskFlow {} is available: Settings → Updates."
+
+msgid "Texte de la tâche copié."
+msgstr "Task text copied."
+
+msgid "Tâche ajoutée : {}"
+msgstr "Task added: {}"
+
+msgid "Tâche ajoutée au tableau blanc."
+msgstr "Task added to the whiteboard."
+
+msgid "Tâche importée."
+msgstr "Task imported."
+
+msgid "Tâche placée dans la corbeille (récupérable)."
+msgstr "Task moved to the trash (recoverable)."
+
+msgid "Tâches reliées."
+msgstr "Tasks linked."
+
+msgid "Téléchargement de {}…"
+msgstr "Downloading {}…"
+
+msgid "Vous avez la dernière version ({})."
+msgstr "You have the latest version ({})."
+
+msgid "Vérification impossible : {}"
+msgstr "Check failed: {}"
+
+msgid "date non reconnue : « {} » (ex. 24/12/2026, demain, +3)"
+msgstr "unrecognised date: “{}” (e.g. 24/12/2026, tomorrow, +3)"
+
+msgid "format attendu : JJ/MM/AAAA HH:MM (ou demain 09:00)"
+msgstr "expected format: DD/MM/YYYY HH:MM (or tomorrow 09:00)"
+
+msgid "{} tâche(s) ajoutée(s) au tableau."
+msgstr "{} task(s) added to the board."
+
+msgid "{} tâche(s) supprimée(s) définitivement."
+msgstr "{} task(s) permanently deleted."
+
+msgid "{} configuré ({}). Redémarrez-le pour voir TaskFlow."
+msgstr "{} set up ({}). Restart it to see TaskFlow."
+
+msgid "Écrivez d'abord le texte dans la barre d'outils."
+msgstr "First type the text in the toolbar."
+
+msgid "Cliquez encore pour supprimer ce client (ses tâches sont conservées)."
+msgstr "Click again to delete this client (its tasks are kept)."
+
+msgid "Cliquez encore pour supprimer ce projet (ses tâches sont conservées)."
+msgstr "Click again to delete this project (its tasks are kept)."
+
+msgid "Cliquez encore pour supprimer ce statut."
+msgstr "Click again to delete this status."
+
+msgid "Cliquez encore sur × pour supprimer la note."
+msgstr "Click × again to delete the note."
+
+msgid "Cliquez encore sur × pour supprimer la pièce jointe."
+msgstr "Click × again to delete the attachment."
+
+msgid "Effacer tous les dessins de ce tableau (les post-it restent) : cliquez encore pour confirmer."
+msgstr "Clear all drawings on this board (sticky notes stay): click again to confirm."
+
+msgid "Restaurer remplace les données actuelles (une sauvegarde est faite avant) : cliquez encore pour confirmer."
+msgstr "Restoring replaces the current data (a backup is made first): click again to confirm."
+
+msgid "Suppression définitive, fichiers compris : cliquez encore pour confirmer."
+msgstr "Permanent deletion, files included: click again to confirm."
+
+msgid "Supprimer ce tableau et ses dessins (les tâches restent) : cliquez encore pour confirmer."
+msgstr "Delete this board and its drawings (tasks stay): click again to confirm."
+
+msgid "Vider la corbeille supprime définitivement ces tâches : cliquez encore pour confirmer."
+msgstr "Emptying the trash permanently deletes these tasks: click again to confirm."

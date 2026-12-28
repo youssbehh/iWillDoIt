@@ -43,6 +43,9 @@ export component DetailPanel inherits Rectangle {
     background: Theme.panel;
     border-width: 1px;
     border-color: Theme.border;
+    TouchArea {
+        mouse-cursor: default;
+    }
     FocusScope {
         key-pressed(event) => {
             if event.modifiers.control && (event.text == "v" || event.text == "V") {
@@ -63,18 +66,18 @@ export component DetailPanel inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     Text {
-                        text: Api.detail.deleted ? "Dans la corbeille" : "Créée le " + Api.detail.created;
+                        text: Api.detail.deleted ? @tr("Dans la corbeille") : @tr("Créée le ") + Api.detail.created;
                         color: Api.detail.deleted ? Theme.danger : Theme.muted;
                         font-size: 11px;
                         horizontal-stretch: 1;
                         vertical-alignment: center;
                     }
                     LinkButton {
-                        text: "Concentration";
+                        text: @tr("Concentration");
                         clicked => { Api.focus-task(); }
                     }
                     LinkButton {
-                        text: "Fermer ✕";
+                        text: @tr("Fermer ✕");
                         fg: Theme.muted;
                         clicked => { Api.close-detail(); }
                     }
@@ -87,7 +90,7 @@ export component DetailPanel inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     Field {
-                        label: "Statut";
+                        label: @tr("Statut");
                         ComboBox {
                             model: Api.status-names;
                             current-index: Api.detail.status-index;
@@ -95,7 +98,7 @@ export component DetailPanel inherits Rectangle {
                         }
                     }
                     Field {
-                        label: "Priorité";
+                        label: @tr("Priorité");
                         ComboBox {
                             model: Api.priority-names;
                             current-index: Api.detail.priority-index;
@@ -106,25 +109,25 @@ export component DetailPanel inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     Field {
-                        label: "Échéance";
+                        label: @tr("Échéance");
                         due-edit := LineEdit {
                             text: Api.detail.due;
-                            placeholder-text: "JJ/MM/AAAA, demain, +3";
+                            placeholder-text: @tr("JJ/MM/AAAA, demain, +3");
                             accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
                         }
                     }
                     Field {
-                        label: "Heure";
+                        label: @tr("Heure");
                         width: 90px;
                         time-edit := LineEdit {
                             text: Api.detail.start-time;
-                            placeholder-text: "HH:MM";
+                            placeholder-text: @tr("HH:MM");
                             accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
                         }
                     }
                 }
                 Field {
-                    label: "Projet";
+                    label: @tr("Projet");
                     ComboBox {
                         model: Api.project-choices;
                         current-index: Api.detail.project-index;
@@ -132,7 +135,7 @@ export component DetailPanel inherits Rectangle {
                     }
                 }
                 Field {
-                    label: "Description";
+                    label: @tr("Description");
                     desc-edit := TextEdit {
                         text: Api.detail.description;
                         height: 110px;
@@ -142,20 +145,20 @@ export component DetailPanel inherits Rectangle {
                 HorizontalLayout {
                     alignment: end;
                     Button {
-                        text: "Enregistrer";
+                        text: @tr("Enregistrer");
                         primary: true;
                         clicked => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
                     }
                 }
 
                 Section {
-                    title: "Clients";
+                    title: @tr("Clients");
                     if Api.detail.clients.length > 0 : HorizontalLayout {
                         spacing: 6px;
                         alignment: start;
                         for c in Api.detail.clients : ChipView {
                             text: c.name;
-                            tint: #dcfce7;
+                            tint: Theme.ok-bg;
                             remove => { Api.remove-client(c.id); }
                         }
                     }
@@ -172,7 +175,7 @@ export component DetailPanel inherits Rectangle {
                 }
 
                 Section {
-                    title: "Étiquettes";
+                    title: @tr("Étiquettes");
                     if Api.detail.tags.length > 0 : HorizontalLayout {
                         spacing: 6px;
                         alignment: start;
@@ -182,7 +185,7 @@ export component DetailPanel inherits Rectangle {
                         }
                     }
                     tag-edit := LineEdit {
-                        placeholder-text: "Ajouter une étiquette puis Entrée";
+                        placeholder-text: @tr("Ajouter une étiquette puis Entrée");
                         accepted => {
                             Api.add-tag(self.text);
                             self.text = "";
@@ -191,7 +194,7 @@ export component DetailPanel inherits Rectangle {
                 }
 
                 Section {
-                    title: "Étapes";
+                    title: @tr("Étapes");
                     extra: Api.detail.progress-text;
                     if Api.detail.steps.length > 0 : Rectangle {
                         height: 6px;
@@ -219,7 +222,7 @@ export component DetailPanel inherits Rectangle {
                         }
                     }
                     LineEdit {
-                        placeholder-text: "Nouvelle étape puis Entrée";
+                        placeholder-text: @tr("Nouvelle étape puis Entrée");
                         accepted => {
                             Api.add-step(self.text);
                             self.text = "";
@@ -228,7 +231,7 @@ export component DetailPanel inherits Rectangle {
                 }
 
                 Section {
-                    title: "Sous-tâches";
+                    title: @tr("Sous-tâches");
                     for t in Api.detail.subtasks : TaskLine {
                         task: t;
                         compact: true;
@@ -237,7 +240,7 @@ export component DetailPanel inherits Rectangle {
                         expand => { Api.toggle-expand(t.id); }
                     }
                     LineEdit {
-                        placeholder-text: "Nouvelle sous-tâche puis Entrée";
+                        placeholder-text: @tr("Nouvelle sous-tâche puis Entrée");
                         accepted => {
                             Api.add-subtask(self.text);
                             self.text = "";
@@ -246,15 +249,15 @@ export component DetailPanel inherits Rectangle {
                 }
 
                 Section {
-                    title: "Pièces jointes";
-                    extra: "Ctrl+V colle une capture · glisser-déposer accepté";
+                    title: @tr("Pièces jointes");
+                    extra: @tr("Ctrl+V colle une capture · glisser-déposer accepté");
                     for f in Api.detail.files : HorizontalLayout {
                         spacing: 8px;
                         Rectangle {
                             width: 56px;
                             height: 42px;
                             border-radius: 4px;
-                            background: #f3f4f6;
+                            background: Theme.code-bg;
                             clip: true;
                             if f.is-image : Image {
                                 source: f.thumb;
@@ -287,11 +290,11 @@ export component DetailPanel inherits Rectangle {
                             }
                         }
                         LinkButton {
-                            text: "Ouvrir";
+                            text: @tr("Ouvrir");
                             clicked => { Api.open-file(f.id); }
                         }
                         LinkButton {
-                            text: "Dossier";
+                            text: @tr("Dossier");
                             clicked => { Api.reveal-file(f.id); }
                         }
                         LinkButton {
@@ -304,27 +307,27 @@ export component DetailPanel inherits Rectangle {
                         spacing: 8px;
                         alignment: start;
                         Button {
-                            text: "Joindre un fichier…";
+                            text: @tr("Joindre un fichier…");
                             clicked => { Api.attach-file(); }
                         }
                         Button {
-                            text: "Coller (Ctrl+V)";
+                            text: @tr("Coller (Ctrl+V)");
                             clicked => { Api.paste-clipboard(); }
                         }
                     }
                 }
 
                 Section {
-                    title: "Notes";
+                    title: @tr("Notes");
                     for n in Api.detail.notes : Rectangle {
-                        background: n.comment ? #fef9c3 : #f9fafb;
+                        background: n.comment ? Theme.comment-bg : Theme.hover;
                         border-radius: 6px;
                         VerticalLayout {
                             padding: 8px;
                             spacing: 2px;
                             HorizontalLayout {
                                 Text {
-                                    text: (n.comment ? "Commentaire · " : "") + n.when;
+                                    text: (n.comment ? @tr("Commentaire · ") : "") + n.when;
                                     font-size: 11px;
                                     color: Theme.muted;
                                     horizontal-stretch: 1;
@@ -351,7 +354,7 @@ export component DetailPanel inherits Rectangle {
                     HorizontalLayout {
                         alignment: end;
                         Button {
-                            text: "Ajouter la note";
+                            text: @tr("Ajouter la note");
                             clicked => {
                                 Api.add-note(note-edit.text);
                                 note-edit.text = "";
@@ -361,20 +364,20 @@ export component DetailPanel inherits Rectangle {
                 }
 
                 Section {
-                    title: "Temps passé";
+                    title: @tr("Temps passé");
                     extra: Api.detail.time-text;
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
                         Button {
-                            text: Api.detail.timer ? "Arrêter le chronomètre" : "Démarrer le chronomètre";
+                            text: Api.detail.timer ? @tr("Arrêter le chronomètre") : @tr("Démarrer le chronomètre");
                             clicked => { Api.timer-toggle(); }
                         }
                     }
                 }
 
                 Section {
-                    title: "Rappels";
+                    title: @tr("Rappels");
                     for r in Api.detail.reminders : HorizontalLayout {
                         Text {
                             text: r.text;
@@ -390,7 +393,7 @@ export component DetailPanel inherits Rectangle {
                         }
                     }
                     LineEdit {
-                        placeholder-text: "Rappel le JJ/MM/AAAA HH:MM puis Entrée";
+                        placeholder-text: @tr("Rappel le JJ/MM/AAAA HH:MM puis Entrée");
                         accepted => {
                             Api.add-reminder(self.text);
                             self.text = "";
@@ -399,35 +402,35 @@ export component DetailPanel inherits Rectangle {
                 }
 
                 Section {
-                    title: "Partager";
+                    title: @tr("Partager");
                     HorizontalLayout {
                         spacing: 6px;
                         alignment: start;
                         Button {
-                            text: "Copier le texte";
+                            text: @tr("Copier le texte");
                             clicked => { Api.copy-text(); }
                         }
                         Button {
-                            text: "ZIP…";
+                            text: @tr("ZIP…");
                             clicked => { Api.export-zip(); }
                         }
                         Button {
-                            text: "JSON…";
+                            text: @tr("JSON…");
                             clicked => { Api.export-json(); }
                         }
                         Button {
-                            text: "Modèle";
+                            text: @tr("Modèle");
                             clicked => { Api.save-template(); }
                         }
                         Button {
-                            text: "Au tableau";
+                            text: @tr("Au tableau");
                             clicked => { Api.add-to-board(); }
                         }
                     }
                 }
 
                 Section {
-                    title: "Historique";
+                    title: @tr("Historique");
                     for h in Api.detail.history : HorizontalLayout {
                         spacing: 6px;
                         Text {
@@ -451,16 +454,16 @@ export component DetailPanel inherits Rectangle {
                     spacing: 8px;
                     alignment: start;
                     if !Api.detail.deleted : Button {
-                        text: "Mettre à la corbeille";
+                        text: @tr("Mettre à la corbeille");
                         clicked => { Api.trash-task(); }
                     }
                     if Api.detail.deleted : Button {
-                        text: "Restaurer";
+                        text: @tr("Restaurer");
                         primary: true;
                         clicked => { Api.restore-task(); }
                     }
                     if Api.detail.deleted : Button {
-                        text: "Supprimer définitivement";
+                        text: @tr("Supprimer définitivement");
                         clicked => { Api.purge-task(); }
                     }
                 }

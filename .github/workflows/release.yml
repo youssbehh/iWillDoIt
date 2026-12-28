@@ -1,0 +1,37 @@
+# Publie une version quand une étiquette « vX.Y.Z » est poussée :
+#   git tag v0.2.0 && git push origin v0.2.0
+# L'archive « TaskFlow-X.Y.Z-windows.zip » est celle que l'application télécharge.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tests
+        run: cargo test --release --workspace
+      - name: Build
+        run: cargo build --release -p taskflow-app -p taskflow-mcp
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          New-Item -ItemType Directory -Force dist/TaskFlow/docs | Out-Null
+          Copy-Item target/release/TaskFlow.exe, target/release/taskflow-mcp.exe dist/TaskFlow/
+          Copy-Item docs/*.md dist/TaskFlow/docs/
+          Copy-Item CHANGELOG.md dist/TaskFlow/
+          Compress-Archive -Path dist/TaskFlow/* -DestinationPath "dist/TaskFlow-$v-windows.zip"
+          $notes = (Get-Content CHANGELOG.md -Raw) -split "(?m)^## " | Where-Object { $_ -like "$v*" } | Select-Object -First 1
+          Set-Content -Path dist/notes.md -Value ($notes -replace "^[^\n]*\n", "") -Encoding utf8
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/TaskFlow-*-windows.zip
+          body_path: dist/notes.md

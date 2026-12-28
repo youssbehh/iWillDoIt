@@ -103,22 +103,32 @@ fn check_reminders(app: &App) {
     }
 }
 
+/// Sauvegarde quotidienne complète (10 gardées) et, dans la journée, copie de la base
+/// toutes les 30 minutes si elle a changé (12 gardées, effacées le lendemain).
 fn auto_backup(app: &App) {
     let stale = backup::last_backup_age_hours(&app.paths).map(|h| h >= 24).unwrap_or(true);
     if stale {
-        let created = backup::create_backup(&app.store(), None);
-        if created.is_ok() {
+        if backup::create_backup(&app.store(), None).is_ok() {
             backup::rotate(&app.paths, 10).ok();
         }
+        return;
+    }
+    let every = app.store().setting_i64("backup.intraday_minutes", 30);
+    if every <= 0 {
+        return;
+    }
+    let since = backup::last_auto_backup_minutes(&app.paths).unwrap_or(i64::MAX / 120);
+    if since >= every && backup::data_changed_within(&app.paths, since) && backup::create_intraday_backup(&app.store()).is_ok() {
+        backup::rotate_intraday(&app.paths, 12).ok();
     }
 }
 
 /// Minuteries : chronomètre affiché (1 s), écritures de Claude Code (2 s),
-/// rappels (30 s), sauvegarde quotidienne (1 h).
+/// rappels (30 s), sauvegardes (vérifiées chaque minute).
 pub fn start_timers() -> Vec<Timer> {
     let tick = Timer::default();
     let mut last_reminder = Instant::now() - Duration::from_secs(60);
-    let mut last_backup = Instant::now() - Duration::from_secs(3300);
+    let mut last_backup = Instant::now() - Duration::from_secs(50);
     let mut n: u64 = 0;
     tick.start(TimerMode::Repeated, Duration::from_secs(1), move || {
         n += 1;
@@ -148,9 +158,10 @@ pub fn start_timers() -> Vec<Timer> {
                 last_reminder = Instant::now();
                 check_reminders(app);
             }
-            if last_backup.elapsed() >= Duration::from_secs(3600) {
+            if last_backup.elapsed() >= Duration::from_secs(60) {
                 last_backup = Instant::now();
                 auto_backup(app);
+                apply_theme(app);
             }
             if n % 5 == 0 {
                 float::refresh(app);
@@ -158,4 +169,55 @@ pub fn start_timers() -> Vec<Timer> {
         });
     });
     vec![tick]
+}
+
+/// Thème clair de Windows pour les applications (`AppsUseLightTheme`).
+#[cfg(windows)]
+fn system_prefers_dark() -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+    let key: Vec<u16> = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize".encode_utf16().chain(Some(0)).collect();
+    let name: Vec<u16> = "AppsUseLightTheme\0".encode_utf16().collect();
+    let mut value: u32 = 1;
+    let mut size: u32 = 4;
+    let r = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            &mut value as *mut u32 as *mut core::ffi::c_void,
+            &mut size,
+        )
+    };
+    r == 0 && value == 0
+}
+
+#[cfg(not(windows))]
+fn system_prefers_dark() -> bool {
+    false
+}
+
+/// Applique le thème choisi (0 comme Windows, 1 clair, 2 sombre) aux deux fenêtres.
+pub fn apply_theme(app: &App) {
+    let idx = app.store().setting_i64("ui.theme", 0).clamp(0, 2) as i32;
+    let dark = match idx {
+        1 => false,
+        2 => true,
+        _ => system_prefers_dark(),
+    };
+    let ui = app.ui();
+    ui.global::<crate::Theme>().set_dark(dark);
+    ui.global::<Api>().set_theme_index(idx);
+    if let Some(f) = app.float.upgrade() {
+        f.global::<crate::Theme>().set_dark(dark);
+    }
+}
+
+/// Applique la langue choisie (0 français, 1 anglais) aux textes Slint et Rust.
+pub fn apply_language(app: &App) {
+    let idx = app.store().setting_i64("ui.lang", 0).clamp(0, 1) as i32;
+    crate::i18n::set_english(idx == 1);
+    let _ = slint::select_bundled_translation(if idx == 1 { "en" } else { "" });
+    app.ui().global::<Api>().set_lang_index(idx);
 }

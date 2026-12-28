@@ -159,6 +159,41 @@ pub fn wire(ui: &MainWindow) {
         crate::system::register_hotkeys(app);
     });
     on!(api, on_show_float, |app| { crate::float::show(app) });
+    on!(api, on_ai_configure, |app, i| {
+        let Some(c) = crate::mcp_clients::CLIENTS.get(i.max(0) as usize) else { return };
+        match crate::mcp_clients::configure(c) {
+            Ok(p) => app.toast(format!("{} configuré ({}). Redémarrez-le pour voir TaskFlow.", c.name, p.display())),
+            Err(e) => app.error(format!("{} : {e}", c.name)),
+        }
+        refresh::settings(app);
+    });
+    on!(api, on_ai_copy, |app, i| {
+        let Some(c) = crate::mcp_clients::CLIENTS.get(i.max(0) as usize) else { return };
+        if platform::clipboard::set_text(&crate::mcp_clients::snippet(c)).report(app).is_some() {
+            app.toast(format!("Configuration pour {} copiée.", c.name));
+        }
+    });
+    on!(api, on_update_check, |app| { crate::updater::check(app, false) });
+    on!(api, on_update_install, |app| { crate::updater::install(app) });
+    on!(api, on_update_repo_changed, |app, repo| {
+        let repo = repo.trim().trim_start_matches("https://github.com/").trim_end_matches('/').trim_end_matches(".git").to_string();
+        app.store().set_setting("update.repo", &repo).report(app);
+        app.toast("Dépôt enregistré.");
+        refresh::settings(app);
+    });
+    on!(api, on_update_auto_changed, |app, on| {
+        app.store().set_setting_bool("update.auto", on).report(app);
+    });
+    on!(api, on_lang_changed, |app, idx| {
+        app.store().set_setting("ui.lang", &idx.to_string()).report(app);
+        crate::system::apply_language(app);
+        refresh::all(app);
+        refresh::detail(app, false);
+    });
+    on!(api, on_theme_changed, |app, idx| {
+        app.store().set_setting("ui.theme", &idx.to_string()).report(app);
+        crate::system::apply_theme(app);
+    });
     on!(api, on_backup_now, |app| {
         let r = backup::create_backup(&app.store(), None);
         if let Some(p) = r.report(app) {
