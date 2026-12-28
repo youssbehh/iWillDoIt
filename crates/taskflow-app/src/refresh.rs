@@ -155,13 +155,13 @@ fn kanban(app: &App, q: &TaskQuery) {
 pub fn card_subtitle(c: &taskflow_core::BoardCard) -> String {
     let mut parts = vec![c.status.clone()];
     if c.steps_total > 0 {
-        parts.push(format!("Étapes {}/{}", c.steps_done, c.steps_total));
+        parts.push(format!("{}{}/{}", tr("Étapes "), c.steps_done, c.steps_total));
     }
     if c.subtasks_total > 0 {
-        parts.push(format!("Sous-tâches {}/{}", c.subtasks_done, c.subtasks_total));
+        parts.push(format!("{}{}/{}", tr("Sous-tâches "), c.subtasks_done, c.subtasks_total));
     }
     if c.attachment_count > 0 {
-        parts.push(format!("PJ {}", c.attachment_count));
+        parts.push(format!("{}{}", tr("PJ "), c.attachment_count));
     }
     parts.join(" · ")
 }
@@ -361,7 +361,14 @@ pub fn settings(app: &App) {
     api.set_app_version(taskflow_core::APP_VERSION.into());
     api.set_update_repo(app.store().setting_or("update.repo", "").into());
     api.set_update_auto(app.store().setting_bool("update.auto", false));
-    api.set_changelog(crate::updater::CHANGELOG.trim_start_matches("# Journal des versions").trim().into());
+    api.set_changelog(
+        crate::updater::CHANGELOG
+            .trim_start_matches("# Journal des versions")
+            .trim()
+            .replace("**", "")
+            .replace("## ", "Version ")
+            .into(),
+    );
     api.set_ai_clients(model(
         crate::mcp_clients::CLIENTS
             .iter()
@@ -401,10 +408,10 @@ pub fn settings(app: &App) {
 pub fn mcp_command() -> String {
     let exe = std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("taskflow-mcp.exe")))
+        .and_then(|p| p.parent().map(|d| d.join("iwilldoit-mcp.exe")))
         .map(|p| p.display().to_string())
-        .unwrap_or_else(|| "taskflow-mcp.exe".into());
-    format!("claude mcp add --scope user taskflow -- \"{exe}\"")
+        .unwrap_or_else(|| "iwilldoit-mcp.exe".into());
+    format!("claude mcp add --scope user iwilldoit -- \"{exe}\"")
 }
 
 /// Recharge la fiche ouverte. `reset` remplace aussi le texte des champs en cours d'édition.

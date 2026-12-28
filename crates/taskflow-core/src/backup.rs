@@ -38,7 +38,12 @@ pub struct BackupInfo {
 const MANIFEST: &str = "manifest.json";
 const DB_ENTRY: &str = "taskflow.db";
 const FORMAT: &str = "taskflow.backup/v1";
-const DAILY: &str = "taskflow-";
+const DAILY: &str = "iwilldoit-";
+const LEGACY_DAILY: &str = "taskflow-";
+
+fn is_daily(name: &str) -> bool {
+    name.starts_with(DAILY) || name.starts_with(LEGACY_DAILY)
+}
 const INTRADAY: &str = "jour-";
 
 struct Lock(PathBuf);
@@ -168,7 +173,7 @@ pub fn rotate_intraday(paths: &Paths, keep: usize) -> Result<usize> {
 
 /// Âge en minutes de la sauvegarde automatique la plus récente (quotidienne ou de la journée).
 pub fn last_auto_backup_minutes(paths: &Paths) -> Option<i64> {
-    let b = list_backups(paths).ok()?.into_iter().find(|b| b.file_name.starts_with(DAILY) || b.file_name.starts_with(INTRADAY))?;
+    let b = list_backups(paths).ok()?.into_iter().find(|b| is_daily(&b.file_name) || b.file_name.starts_with(INTRADAY))?;
     let m = std::fs::metadata(&b.path).ok()?.modified().ok()?;
     Some(m.elapsed().ok()?.as_secs() as i64 / 60)
 }
@@ -184,7 +189,7 @@ pub fn data_changed_within(paths: &Paths, minutes: i64) -> bool {
 /// Ne garde que les `keep` sauvegardes automatiques les plus récentes.
 pub fn rotate(paths: &Paths, keep: usize) -> Result<usize> {
     let all: Vec<BackupInfo> =
-        list_backups(paths)?.into_iter().filter(|b| b.file_name.starts_with(DAILY)).collect();
+        list_backups(paths)?.into_iter().filter(|b| is_daily(&b.file_name)).collect();
     let mut removed = 0;
     for b in all.into_iter().skip(keep) {
         std::fs::remove_file(&b.path)?;
@@ -195,7 +200,7 @@ pub fn rotate(paths: &Paths, keep: usize) -> Result<usize> {
 
 /// Date de la dernière sauvegarde automatique (pour la planification périodique).
 pub fn last_backup_age_hours(paths: &Paths) -> Option<i64> {
-    let b = list_backups(paths).ok()?.into_iter().find(|b| b.file_name.starts_with(DAILY))?;
+    let b = list_backups(paths).ok()?.into_iter().find(|b| is_daily(&b.file_name))?;
     let m = std::fs::metadata(&b.path).ok()?.modified().ok()?;
     Some(m.elapsed().ok()?.as_secs() as i64 / 3600)
 }
@@ -225,7 +230,7 @@ fn tempdir_near(p: &Path) -> Result<PathBuf> {
 fn extract(zip_path: &Path, dest: &Path) -> Result<Manifest> {
     let mut zip = ZipArchive::new(BufReader::new(File::open(zip_path)?))?;
     let manifest: Manifest = {
-        let mut f = zip.by_name(MANIFEST).map_err(|_| invalid("archive sans manifeste : ce n'est pas une sauvegarde TaskFlow"))?;
+        let mut f = zip.by_name(MANIFEST).map_err(|_| invalid("archive sans manifeste : ce n'est pas une sauvegarde iWillDoIt"))?;
         let mut s = String::new();
         f.by_ref().take(1024 * 1024).read_to_string(&mut s)?;
         serde_json::from_str(&s)?
@@ -234,7 +239,7 @@ fn extract(zip_path: &Path, dest: &Path) -> Result<Manifest> {
         return Err(invalid(format!("format de sauvegarde inconnu : {}", manifest.format)));
     }
     if manifest.schema_version > db::schema_version() {
-        return Err(invalid("sauvegarde créée par une version plus récente de TaskFlow"));
+        return Err(invalid("sauvegarde créée par une version plus récente de iWillDoIt"));
     }
     std::fs::create_dir_all(dest.join("attachments"))?;
     for i in 0..zip.len() {

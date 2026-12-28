@@ -63,7 +63,7 @@ pub fn fetch_latest(repo: &str) -> Result<Release, String> {
     }
     let json = powershell(
         "[Console]::OutputEncoding = [Text.Encoding]::UTF8; \
-         $r = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'TaskFlow-updater'; 'Accept' = 'application/vnd.github+json' } \
+         $r = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'iWillDoIt-updater'; 'Accept' = 'application/vnd.github+json' } \
               -Uri (\"https://api.github.com/repos/\" + $env:TF_REPO + \"/releases/latest\"); \
          $r | ConvertTo-Json -Depth 6 -Compress",
         &[("TF_REPO", repo)],
@@ -85,7 +85,7 @@ fn install_dir() -> Option<PathBuf> {
     std::env::current_exe().ok()?.parent().map(PathBuf::from)
 }
 
-/// Télécharge l'archive, puis lance un script qui attend la fermeture de TaskFlow,
+/// Télécharge l'archive, puis lance un script qui attend la fermeture de iWillDoIt,
 /// remplace les exécutables (les anciens sont renommés « .old ») et relance l'application.
 pub fn download_and_schedule(rel: &Release) -> Result<(), String> {
     if !rel.asset_url.starts_with("https://github.com/") && !rel.asset_url.starts_with("https://objects.githubusercontent.com/") {
@@ -96,7 +96,7 @@ pub fn download_and_schedule(rel: &Release) -> Result<(), String> {
     std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
     let zip = work.join("update.zip");
     powershell(
-        "Invoke-WebRequest -UseBasicParsing -Headers @{ 'User-Agent' = 'TaskFlow-updater' } -Uri $env:TF_URL -OutFile $env:TF_ZIP; \
+        "Invoke-WebRequest -UseBasicParsing -Headers @{ 'User-Agent' = 'iWillDoIt-updater' } -Uri $env:TF_URL -OutFile $env:TF_ZIP; \
          Expand-Archive -Force -Path $env:TF_ZIP -DestinationPath $env:TF_OUT",
         &[
             ("TF_URL", &rel.asset_url),
@@ -104,14 +104,14 @@ pub fn download_and_schedule(rel: &Release) -> Result<(), String> {
             ("TF_OUT", &work.join("new").display().to_string()),
         ],
     )?;
-    let new_exe = find_file(&work.join("new"), "TaskFlow.exe").ok_or("TaskFlow.exe absent de l'archive")?;
+    let new_exe = find_file(&work.join("new"), "iWillDoIt.exe").ok_or("iWillDoIt.exe absent de l'archive")?;
     let src = new_exe.parent().ok_or("archive invalide")?.to_path_buf();
     let script = work.join("apply.ps1");
     let body = format!(
         "$ErrorActionPreference = 'Stop'\n\
          $src = '{src}'\n$dst = '{dst}'\n\
          Wait-Process -Id {pid} -Timeout 60 -ErrorAction SilentlyContinue\n\
-         foreach ($f in @('TaskFlow.exe', 'taskflow-mcp.exe')) {{\n\
+         foreach ($f in @('iWillDoIt.exe', 'iwilldoit-mcp.exe')) {{\n\
            if (Test-Path \"$src\\$f\") {{\n\
              Remove-Item \"$dst\\$f.old\" -Force -ErrorAction SilentlyContinue\n\
              if (Test-Path \"$dst\\$f\") {{ Rename-Item \"$dst\\$f\" \"$f.old\" }}\n\
@@ -119,7 +119,7 @@ pub fn download_and_schedule(rel: &Release) -> Result<(), String> {
            }}\n\
          }}\n\
          if (Test-Path \"$src\\docs\") {{ Copy-Item \"$src\\docs\\*\" \"$dst\\docs\" -Force -ErrorAction SilentlyContinue }}\n\
-         Start-Process \"$dst\\TaskFlow.exe\" -ArgumentList '--updated'\n",
+         Start-Process \"$dst\\iWillDoIt.exe\" -ArgumentList '--updated'\n",
         src = src.display().to_string().replace('\'', "''"),
         dst = dir.display().to_string().replace('\'', "''"),
         pid = std::process::id()
@@ -180,7 +180,7 @@ pub fn check(app: &App, silent: bool) {
                         api.set_update_notes(rel.notes.clone().into());
                         api.set_update_available(true);
                         if silent {
-                            app.toast(format!("TaskFlow {} est disponible : Paramètres → Mises à jour.", rel.version));
+                            app.toast(format!("iWillDoIt {} est disponible : Paramètres → Mises à jour.", rel.version));
                         }
                         *app.update.borrow_mut() = Some(rel);
                     }

@@ -1,4 +1,4 @@
-//! Serveur MCP de TaskFlow, transport STDIO (aucun port réseau).
+//! Serveur MCP de iWillDoIt, transport STDIO (aucun port réseau).
 //! Une ligne JSON-RPC par message ; les journaux vont sur stderr.
 
 use std::io::{BufRead, Write};
@@ -11,7 +11,7 @@ use taskflow_mcp::server::Server;
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("taskflow-mcp — serveur MCP de TaskFlow (STDIO)\n\n  --home <dossier>   dossier de données\n  --print-config     affiche la configuration Claude Code");
+        println!("taskflow-mcp — serveur MCP de iWillDoIt (STDIO)\n\n  --home <dossier>   dossier de données\n  --print-config     affiche la configuration Claude Code");
         return;
     }
     if let Some(i) = args.iter().position(|a| a == "--home") {
@@ -20,8 +20,8 @@ fn main() {
         }
     }
     if args.iter().any(|a| a == "--print-config") {
-        let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "taskflow-mcp".into());
-        let cfg = json!({ "mcpServers": { "taskflow": { "type": "stdio", "command": exe, "args": [] } } });
+        let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "iwilldoit-mcp".into());
+        let cfg = json!({ "mcpServers": { "iwilldoit": { "type": "stdio", "command": exe, "args": [] } } });
         println!("{}", serde_json::to_string_pretty(&cfg).unwrap_or_default());
         return;
     }

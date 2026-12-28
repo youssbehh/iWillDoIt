@@ -97,7 +97,7 @@ fn check_reminders(app: &App) {
     let due = app.store().due_reminders(chrono::Utc::now()).unwrap_or_default();
     for r in due {
         let when = r.due_date.as_deref().map(|d| format!(" — échéance {}", taskflow_core::time::display_date(d))).unwrap_or_default();
-        let title = if r.priority.is_urgent() { "TaskFlow — rappel urgent" } else { "TaskFlow — rappel" };
+        let title = if r.priority.is_urgent() { "iWillDoIt — rappel urgent" } else { "iWillDoIt — rappel" };
         platform::notify::show(title, &format!("{}{when}", r.title));
         app.store().mark_reminder_fired(r.reminder_id).ok();
     }

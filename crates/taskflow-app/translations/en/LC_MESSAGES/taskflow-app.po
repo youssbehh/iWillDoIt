@@ -64,8 +64,8 @@ msgstr "Nothing due in the next 7 days."
 msgid "Aujourd'hui"
 msgstr "Today"
 
-msgid "Autoriser Claude Code à accéder à TaskFlow"
-msgstr "Allow Claude Code to access TaskFlow"
+msgid "Autoriser Claude Code à accéder à iWillDoIt"
+msgstr "Allow Claude Code to access iWillDoIt"
 
 msgid "Autoriser la mise à la corbeille par Claude (avec confirmation)"
 msgstr "Allow Claude to move tasks to the trash (with confirmation)"
@@ -115,8 +115,8 @@ msgstr "Focus"
 msgid "Configurer"
 msgstr "Set up"
 
-msgid "Configurer écrit TaskFlow dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. Les permissions ci-dessus s'appliquent à tous. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : il ne peut pas joindre TaskFlow, qui reste sur votre poste."
-msgstr "Set up writes TaskFlow into the assistant's file (a .bak copy is kept); then restart the assistant. The permissions above apply to all of them. ChatGPT only accepts online MCP servers (HTTPS): it cannot reach TaskFlow, which stays on your computer."
+msgid "Configurer écrit iWillDoIt dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. Les permissions ci-dessus s'appliquent à tous. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : il ne peut pas joindre iWillDoIt, qui reste sur votre poste."
+msgstr "Set up writes iWillDoIt into the assistant's file (a .bak copy is kept); then restart the assistant. The permissions above apply to all of them. ChatGPT only accepts online MCP servers (HTTPS): it cannot reach iWillDoIt, which stays on your computer."
 
 msgid "Configuré · "
 msgstr "Set up · "
@@ -265,8 +265,8 @@ msgstr "Kanban"
 msgid "La corbeille est vide."
 msgstr "The trash is empty."
 
-msgid "Lancer TaskFlow avec Windows (rappels toujours actifs)"
-msgstr "Start TaskFlow with Windows (reminders always on)"
+msgid "Lancer iWillDoIt avec Windows (rappels toujours actifs)"
+msgstr "Start iWillDoIt with Windows (reminders always on)"
 
 msgid "Lecture et écriture"
 msgstr "Read and write"
@@ -463,11 +463,11 @@ msgstr "Dashboard"
 msgid "Tableau vide : ajoutez vos tâches ouvertes, dessinez, reliez les tâches entre elles…"
 msgstr "Empty board: add your open tasks, draw, link tasks together…"
 
-msgid "TaskFlow"
-msgstr "TaskFlow"
+msgid "iWillDoIt"
+msgstr "iWillDoIt"
 
-msgid "TaskFlow — flottant"
-msgstr "TaskFlow — floating"
+msgid "iWillDoIt — flottant"
+msgstr "iWillDoIt — floating"
 
 msgid "Temps passé"
 msgstr "Time spent"
@@ -691,11 +691,11 @@ msgstr "Status renamed."
 msgid "Tableau exporté : {}"
 msgstr "Board exported: {}"
 
-msgid "TaskFlow est à jour : version {}."
-msgstr "TaskFlow is up to date: version {}."
+msgid "iWillDoIt est à jour : version {}."
+msgstr "iWillDoIt is up to date: version {}."
 
-msgid "TaskFlow {} est disponible : Paramètres → Mises à jour."
-msgstr "TaskFlow {} is available: Settings → Updates."
+msgid "iWillDoIt {} est disponible : Paramètres → Mises à jour."
+msgstr "iWillDoIt {} is available: Settings → Updates."
 
 msgid "Texte de la tâche copié."
 msgstr "Task text copied."
@@ -736,8 +736,8 @@ msgstr "{} task(s) added to the board."
 msgid "{} tâche(s) supprimée(s) définitivement."
 msgstr "{} task(s) permanently deleted."
 
-msgid "{} configuré ({}). Redémarrez-le pour voir TaskFlow."
-msgstr "{} set up ({}). Restart it to see TaskFlow."
+msgid "{} configuré ({}). Redémarrez-le pour voir iWillDoIt."
+msgstr "{} set up ({}). Restart it to see iWillDoIt."
 
 msgid "Écrivez d'abord le texte dans la barre d'outils."
 msgstr "First type the text in the toolbar."
@@ -771,3 +771,9 @@ msgstr "Delete this board and its drawings (tasks stay): click again to confirm.
 
 msgid "Vider la corbeille supprime définitivement ces tâches : cliquez encore pour confirmer."
 msgstr "Emptying the trash permanently deletes these tasks: click again to confirm."
+
+msgid "Demain"
+msgstr "Tomorrow"
+
+msgid "Hier"
+msgstr "Yesterday"

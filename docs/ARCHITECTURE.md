@@ -1,12 +1,12 @@
-# TaskFlow — architecture et décisions techniques
+# iWillDoIt — architecture et décisions techniques
 
 ## Vue d'ensemble
 
 ```
 crates/
   taskflow-core   Logique métier, SQLite, stockage des fichiers, sauvegardes, partage (bibliothèque)
-  taskflow-mcp    Serveur MCP STDIO pour Claude Code (exécutable taskflow-mcp.exe, sans interface)
-  taskflow-app    Application de bureau Slint (exécutable TaskFlow.exe) + intégrations Windows
+  taskflow-mcp    Serveur MCP STDIO pour Claude Code (exécutable iwilldoit-mcp.exe, sans interface)
+  taskflow-app    Application de bureau Slint (exécutable iWillDoIt.exe) + intégrations Windows
 ```
 
 L'interface et le serveur MCP n'exécutent **aucune requête SQL** : tout passe par
@@ -54,7 +54,7 @@ et met à jour l'index de recherche.
 
 ## Données
 
-Dossier par défaut : `%APPDATA%\TaskFlow` (`taskflow.db`, `attachments/`, `thumbs/`,
+Dossier par défaut : `%APPDATA%\iWillDoIt` (`taskflow.db`, `attachments/`, `thumbs/`,
 `backups/`). Priorité : variable `TASKFLOW_HOME`, puis mode portable (`portable.flag`
 à côté de l'exécutable → `.\data`), puis dossier choisi dans les paramètres
 (`location.txt`), puis le dossier par défaut.

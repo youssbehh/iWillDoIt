@@ -346,7 +346,7 @@ export component SettingsPage inherits Rectangle {
             Block {
                 title: @tr("Claude Code (serveur MCP local, sans réseau)");
                 Switch {
-                    text: @tr("Autoriser Claude Code à accéder à TaskFlow");
+                    text: @tr("Autoriser Claude Code à accéder à iWillDoIt");
                     checked: Api.mcp-enabled;
                     toggled => { Api.mcp-changed(self.checked, Api.mcp-permission, Api.mcp-destructive, Api.mcp-log-reads); }
                 }
@@ -515,7 +515,7 @@ export component SettingsPage inherits Rectangle {
             Block {
                 title: @tr("Autres assistants IA (même serveur MCP local)");
                 Text {
-                    text: @tr("Configurer écrit TaskFlow dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. Les permissions ci-dessus s'appliquent à tous. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : il ne peut pas joindre TaskFlow, qui reste sur votre poste.");
+                    text: @tr("Configurer écrit iWillDoIt dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. Les permissions ci-dessus s'appliquent à tous. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : il ne peut pas joindre iWillDoIt, qui reste sur votre poste.");
                     wrap: word-wrap;
                     font-size: 12px;
                     color: Theme.muted;
@@ -578,7 +578,7 @@ export component SettingsPage inherits Rectangle {
                     Rectangle { horizontal-stretch: 1; }
                 }
                 Switch {
-                    text: @tr("Lancer TaskFlow avec Windows (rappels toujours actifs)");
+                    text: @tr("Lancer iWillDoIt avec Windows (rappels toujours actifs)");
                     checked: Api.autostart;
                     toggled => { Api.autostart-changed(self.checked); }
                 }

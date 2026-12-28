@@ -2,11 +2,14 @@ use std::path::{Path, PathBuf};
 
 use crate::{Result, APP_NAME};
 
+/// Ancien nom de l'application (dossier de données à reprendre).
+const LEGACY_NAME: &str = "TaskFlow";
+
 /// Emplacement des données. Ordre de résolution :
 /// 1. variable d'environnement `TASKFLOW_HOME` ;
 /// 2. mode portable : fichier `portable.flag` à côté de l'exécutable → `./data` ;
 /// 3. fichier `location.txt` du dossier par défaut (dossier choisi dans les paramètres) ;
-/// 4. dossier par défaut (`%APPDATA%\TaskFlow` sous Windows).
+/// 4. dossier par défaut (`%APPDATA%\iWillDoIt` sous Windows).
 #[derive(Debug, Clone)]
 pub struct Paths {
     pub root: PathBuf,
@@ -29,6 +32,9 @@ impl Paths {
             }
         }
         let default = Self::default_root();
+        if let Some(legacy) = Self::migrate_legacy(&default) {
+            return Self::prepared(legacy);
+        }
         if let Ok(custom) = std::fs::read_to_string(default.join("location.txt")) {
             let custom = custom.trim();
             if !custom.is_empty() {
@@ -36,6 +42,23 @@ impl Paths {
             }
         }
         Self::prepared(default)
+    }
+
+    /// L'application s'appelait « TaskFlow » : son dossier de données est renommé au
+    /// premier lancement. Si c'est impossible (base ouverte par un ancien serveur MCP),
+    /// l'ancien dossier est utilisé tel quel et le renommage est retenté au lancement suivant.
+    fn migrate_legacy(default: &Path) -> Option<PathBuf> {
+        if default.exists() {
+            return None;
+        }
+        let legacy = default.parent()?.join(LEGACY_NAME);
+        if !legacy.join("taskflow.db").exists() {
+            return None;
+        }
+        match std::fs::rename(&legacy, default) {
+            Ok(()) => None,
+            Err(_) => Some(legacy),
+        }
     }
 
     pub fn default_root() -> PathBuf {

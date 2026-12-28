@@ -30,7 +30,7 @@ component ModeButton inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: @tr("TaskFlow");
+    title: @tr("iWillDoIt");
     icon: @image-url("../assets/taskflow-256.png");
     preferred-width: 1280px;
     preferred-height: 800px;
@@ -64,7 +64,7 @@ export component MainWindow inherits Window {
                         height: 26px;
                     }
                     if !Api.side-collapsed : Text {
-                        text: @tr("TaskFlow");
+                        text: @tr("iWillDoIt");
                         color: #ffffff;
                         font-size: 17px;
                         font-weight: 700;
@@ -295,7 +295,7 @@ export component MainWindow inherits Window {
 }
 
 export component FloatWindow inherits Window {
-    title: @tr("TaskFlow — flottant");
+    title: @tr("iWillDoIt — flottant");
     icon: @image-url("../assets/taskflow-256.png");
     preferred-width: 400px;
     preferred-height: 520px;
@@ -337,7 +337,7 @@ export component FloatWindow inherits Window {
         HorizontalLayout {
             spacing: 6px;
             Text {
-                text: root.focus-id >= 0 ? @tr("Mode concentration") : @tr("TaskFlow");
+                text: root.focus-id >= 0 ? @tr("Mode concentration") : @tr("iWillDoIt");
                 font-weight: 700;
                 color: Theme.text;
                 vertical-alignment: center;

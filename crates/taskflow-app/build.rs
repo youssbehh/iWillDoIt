@@ -12,8 +12,8 @@ fn main() {
         if std::path::Path::new("assets/taskflow.ico").exists() {
             let mut res = winresource::WindowsResource::new();
             res.set_icon("assets/taskflow.ico");
-            res.set("FileDescription", "TaskFlow");
-            res.set("ProductName", "TaskFlow");
+            res.set("FileDescription", "iWillDoIt");
+            res.set("ProductName", "iWillDoIt");
             let _ = res.compile();
         }
     }

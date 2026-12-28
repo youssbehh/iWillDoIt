@@ -3,11 +3,11 @@ name = "taskflow-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Application de bureau TaskFlow (Slint)"
+description = "Application de bureau iWillDoIt (Slint)"
 build = "build.rs"
 
 [[bin]]
-name = "TaskFlow"
+name = "iWillDoIt"
 path = "src/main.rs"
 
 [dependencies]

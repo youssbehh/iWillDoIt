@@ -3,10 +3,10 @@ name = "taskflow-mcp"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Serveur MCP (stdio) de TaskFlow pour Claude Code"
+description = "Serveur MCP (stdio) de iWillDoIt pour Claude Code"
 
 [[bin]]
-name = "taskflow-mcp"
+name = "iwilldoit-mcp"
 path = "src/main.rs"
 
 [dependencies]

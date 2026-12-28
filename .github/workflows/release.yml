@@ -1,6 +1,6 @@
 # Publie une version quand une étiquette « vX.Y.Z » est poussée :
 #   git tag v0.2.0 && git push origin v0.2.0
-# L'archive « TaskFlow-X.Y.Z-windows.zip » est celle que l'application télécharge.
+# L'archive « iWillDoIt-X.Y.Z-windows.zip » est celle que l'application télécharge.
 name: release
 
 on:
@@ -24,14 +24,14 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ github.ref_name }}".TrimStart("v")
-          New-Item -ItemType Directory -Force dist/TaskFlow/docs | Out-Null
-          Copy-Item target/release/TaskFlow.exe, target/release/taskflow-mcp.exe dist/TaskFlow/
-          Copy-Item docs/*.md dist/TaskFlow/docs/
-          Copy-Item CHANGELOG.md dist/TaskFlow/
-          Compress-Archive -Path dist/TaskFlow/* -DestinationPath "dist/TaskFlow-$v-windows.zip"
+          New-Item -ItemType Directory -Force dist/iWillDoIt/docs | Out-Null
+          Copy-Item target/release/iWillDoIt.exe, target/release/iwilldoit-mcp.exe dist/iWillDoIt/
+          Copy-Item docs/*.md dist/iWillDoIt/docs/
+          Copy-Item CHANGELOG.md dist/iWillDoIt/
+          Compress-Archive -Path dist/iWillDoIt/* -DestinationPath "dist/iWillDoIt-$v-windows.zip"
           $notes = (Get-Content CHANGELOG.md -Raw) -split "(?m)^## " | Where-Object { $_ -like "$v*" } | Select-Object -First 1
           Set-Content -Path dist/notes.md -Value ($notes -replace "^[^\n]*\n", "") -Encoding utf8
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/TaskFlow-*-windows.zip
+          files: dist/iWillDoIt-*-windows.zip
           body_path: dist/notes.md

@@ -246,7 +246,7 @@ pub fn import_task_zip(store: &mut Store, src: &Path, mode: ImportMode) -> Resul
         return Err(invalid("archive trop volumineuse"));
     }
     let shared: SharedTask = {
-        let mut f = zip.by_name("task.json").map_err(|_| invalid("task.json absent : ce n'est pas une tâche TaskFlow"))?;
+        let mut f = zip.by_name("task.json").map_err(|_| invalid("task.json absent : ce n'est pas une tâche iWillDoIt"))?;
         let mut s = String::new();
         f.by_ref().take(16 * 1024 * 1024).read_to_string(&mut s)?;
         serde_json::from_str(&s).map_err(|e| invalid(format!("task.json illisible : {e}")))?

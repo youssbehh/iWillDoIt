@@ -6,7 +6,7 @@ mod imp {
     use std::process::Command;
 
     const KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-    const NAME: &str = "TaskFlow";
+    const NAME: &str = "iWillDoIt";
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     pub fn is_enabled() -> bool {
@@ -16,6 +16,20 @@ mod imp {
             .output()
             .map(|o| o.status.success())
             .unwrap_or(false)
+    }
+
+    /// L'application s'appelait « TaskFlow » : reprend son démarrage automatique sous le nouveau nom.
+    pub fn migrate_legacy() {
+        let old = Command::new("reg")
+            .args(["query", KEY, "/v", "TaskFlow"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+        if old {
+            let _ = Command::new("reg").args(["delete", KEY, "/v", "TaskFlow", "/f"]).creation_flags(CREATE_NO_WINDOW).output();
+            let _ = set(true);
+        }
     }
 
     pub fn set(enabled: bool) -> Result<(), String> {
@@ -49,6 +63,7 @@ mod imp {
     pub fn set(_enabled: bool) -> Result<(), String> {
         Err("démarrage automatique non pris en charge sur ce système".into())
     }
+    pub fn migrate_legacy() {}
 }
 
-pub use imp::{is_enabled, set};
+pub use imp::{is_enabled, migrate_legacy, set};

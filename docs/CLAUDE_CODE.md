@@ -1,11 +1,11 @@
-# Connecter TaskFlow à Claude Code (MCP)
+# Connecter iWillDoIt à Claude Code (MCP)
 
-TaskFlow fournit un serveur MCP local, `taskflow-mcp.exe`, installé à côté de
-`TaskFlow.exe`. Il communique avec Claude Code par l'entrée/sortie standard
+iWillDoIt fournit un serveur MCP local, `iwilldoit-mcp.exe`, installé à côté de
+`iWillDoIt.exe`. Il communique avec Claude Code par l'entrée/sortie standard
 (STDIO) : **aucun port réseau n'est ouvert**. Il fonctionne même si l'interface
-de TaskFlow est fermée.
+de iWillDoIt est fermée.
 
-## 1. Autoriser l'accès dans TaskFlow
+## 1. Autoriser l'accès dans iWillDoIt
 
 Paramètres → Intégrations → Claude Code :
 
@@ -23,7 +23,7 @@ Paramètres → Intégrations → Claude Code :
 Bouton « Enregistrer dans Claude Code » des paramètres, ou en ligne de commande :
 
 ```powershell
-claude mcp add --scope user taskflow -- "$env:LOCALAPPDATA\Programs\TaskFlow\taskflow-mcp.exe"
+claude mcp add --scope user iwilldoit -- "$env:LOCALAPPDATA\Programs\iWillDoIt\iwilldoit-mcp.exe"
 ```
 
 (adapter le chemin pour la version portable). Vérification :
@@ -33,14 +33,14 @@ claude mcp list
 ```
 
 Configuration équivalente (fichier `.mcp.json` d'un projet ou `~/.claude.json`) —
-`taskflow-mcp.exe --print-config` l'affiche avec le bon chemin :
+`iwilldoit-mcp.exe --print-config` l'affiche avec le bon chemin :
 
 ```json
 {
   "mcpServers": {
-    "taskflow": {
+    "iwilldoit": {
       "type": "stdio",
-      "command": "C:\\Users\\<vous>\\AppData\\Local\\Programs\\TaskFlow\\taskflow-mcp.exe",
+      "command": "C:\\Users\\<vous>\\AppData\\Local\\Programs\\iWillDoIt\\iwilldoit-mcp.exe",
       "args": []
     }
   }
@@ -82,16 +82,16 @@ ou l'onglet Historique de chaque tâche.
 
 ## 5. Dépannage
 
-- « accès désactivé » : activer l'accès dans TaskFlow.
+- « accès désactivé » : activer l'accès dans iWillDoIt.
 - « lecture seule » : passer en *Lecture et écriture*.
-- Le serveur ne démarre pas : lancer `taskflow-mcp.exe --print-config` dans un
+- Le serveur ne démarre pas : lancer `iwilldoit-mcp.exe --print-config` dans un
   terminal pour vérifier le chemin ; consulter `claude mcp list`.
 
 ## 6. Autres assistants IA
 
-Le même serveur `taskflow-mcp.exe` fonctionne avec tous les assistants capables de lancer
+Le même serveur `iwilldoit-mcp.exe` fonctionne avec tous les assistants capables de lancer
 un serveur MCP local (STDIO). Paramètres → *Autres assistants IA* : **Configurer** écrit
-TaskFlow dans le fichier de l'assistant (copie `.bak` de l'original), **Copier la
+iWillDoIt dans le fichier de l'assistant (copie `.bak` de l'original), **Copier la
 configuration** donne l'extrait à coller soi-même.
 
 | Assistant | Fichier |
@@ -101,10 +101,10 @@ configuration** donne l'extrait à coller soi-même.
 | VS Code (Copilot) | `%APPDATA%\Code\User\mcp.json` (section `servers`) |
 | Windsurf | `%USERPROFILE%\.codeium\windsurf\mcp_config.json` |
 | Gemini CLI | `%USERPROFILE%\.gemini\settings.json` |
-| Codex (OpenAI) | `%USERPROFILE%\.codex\config.toml` (`[mcp_servers.taskflow]`) |
+| Codex (OpenAI) | `%USERPROFILE%\.codex\config.toml` (`[mcp_servers.iwilldoit]`) |
 | LM Studio | `%USERPROFILE%\.lmstudio\mcp.json` |
 
 Les permissions (lecture seule, écriture, actions destructrices) et la journalisation
 s'appliquent à tous les assistants. **ChatGPT** n'accepte que des serveurs MCP en ligne
-(HTTPS, joignables depuis Internet) : TaskFlow restant sur votre poste, il ne peut pas s'y
+(HTTPS, joignables depuis Internet) : iWillDoIt restant sur votre poste, il ne peut pas s'y
 connecter sans exposer vos données sur Internet, ce que l'application ne fait pas.

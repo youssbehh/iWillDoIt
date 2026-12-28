@@ -1,4 +1,4 @@
-//! Serveur MCP de TaskFlow : protocole, catalogue d'outils et contrôle des permissions.
+//! Serveur MCP de iWillDoIt : protocole, catalogue d'outils et contrôle des permissions.
 
 pub mod args;
 pub mod content;

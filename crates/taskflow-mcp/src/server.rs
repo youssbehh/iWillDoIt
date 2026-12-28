@@ -7,11 +7,11 @@ use crate::tools::{self, Access};
 
 const SUPPORTED: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-const INSTRUCTIONS: &str = "TaskFlow est le gestionnaire de tâches local de l'utilisateur. \
+const INSTRUCTIONS: &str = "iWillDoIt est le gestionnaire de tâches local de l'utilisateur. \
 Utilise list_tasks / search_tasks pour trouver une tâche, get_task pour la lire en entier, \
 get_task_image pour voir les captures d'écran. Les dates sont au format AAAA-MM-JJ, les heures HH:MM. \
 Les priorités : low, normal, high, urgent, critical. Les modifications ne sont possibles que si \
-l'utilisateur a accordé l'accès en écriture dans TaskFlow (Paramètres → Intégrations → Claude Code).";
+l'utilisateur a accordé l'accès en écriture dans iWillDoIt (Paramètres → Intégrations → Claude Code).";
 
 pub struct Server {
     store: Store,
@@ -93,7 +93,7 @@ impl Server {
         let s: McpSettings = self.store.mcp_settings();
         if !s.enabled {
             return Err(ToolError(
-                "L'accès de Claude Code est désactivé dans TaskFlow. L'utilisateur peut l'activer dans Paramètres → Intégrations → Claude Code."
+                "L'accès de Claude Code est désactivé dans iWillDoIt. L'utilisateur peut l'activer dans Paramètres → Intégrations → Claude Code."
                     .into(),
             ));
         }

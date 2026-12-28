@@ -3,7 +3,7 @@ name = "taskflow-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Logique métier, base SQLite, stockage, sauvegardes et partage de TaskFlow"
+description = "Logique métier, base SQLite, stockage, sauvegardes et partage de iWillDoIt"
 
 [dependencies]
 rusqlite.workspace = true

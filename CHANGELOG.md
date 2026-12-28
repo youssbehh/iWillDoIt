@@ -2,6 +2,8 @@
 
 ## 0.2.0 — 28/12/2026
 
+- Nouveau nom : **iWillDoIt** (anciennement TaskFlow). Les données, les sauvegardes et le
+  démarrage automatique sont repris tels quels au premier lancement.
 - Sous-tâches visibles partout : chevron pour les déplier dans la liste, le tableau de bord,
   les fiches client et projet et la fenêtre flottante ; compteur sur le Kanban et les post-it.
 - Mentions sur chaque tâche : priorité, étiquettes, pièces jointes, étapes, sous-tâches,

@@ -1,18 +1,18 @@
-# TaskFlow — guide d'utilisation
+# iWillDoIt — guide d'utilisation
 
-TaskFlow gère vos tâches, clients et projets, entièrement sur votre ordinateur :
+iWillDoIt gère vos tâches, clients et projets, entièrement sur votre ordinateur :
 aucune donnée n'est envoyée sur Internet.
 
 ## Démarrer
 
-- Double-cliquez sur l'icône **TaskFlow** du Bureau.
-- Fermer la fenêtre ne quitte pas TaskFlow : l'application reste dans la zone de
+- Double-cliquez sur l'icône **iWillDoIt** du Bureau.
+- Fermer la fenêtre ne quitte pas iWillDoIt : l'application reste dans la zone de
   notification (en bas à droite) pour les rappels. Clic droit sur l'icône → *Quitter*.
 
 ## Ajouter une tâche
 
 - Tapez un titre dans **Nouvelle tâche…** puis Entrée.
-- De n'importe où : **Ctrl+Alt+N** ouvre TaskFlow, le curseur dans ce champ.
+- De n'importe où : **Ctrl+Alt+N** ouvre iWillDoIt, le curseur dans ce champ.
 - Si un projet ou un client est filtré, la nouvelle tâche lui est rattachée.
 
 ## La fiche d'une tâche
@@ -61,14 +61,14 @@ Pages dédiées : fiche, tâches liées, *Voir dans les tâches* pour filtrer.
 ## Rappels
 
 Chaque nouvelle tâche reçoit les rappels par défaut (à l'échéance et en cas de
-retard). Les notifications Windows s'affichent tant que TaskFlow tourne (activez
-*Lancer TaskFlow avec Windows* dans les paramètres).
+retard). Les notifications Windows s'affichent tant que iWillDoIt tourne (activez
+*Lancer iWillDoIt avec Windows* dans les paramètres).
 
 ## Sauvegardes
 
 Une sauvegarde automatique est faite chaque jour (10 conservées). Paramètres →
 *Sauvegarder maintenant*, *Vérifier*, *Restaurer* (une sauvegarde de l'état
-actuel est faite avant). Les données sont dans `%APPDATA%\TaskFlow`.
+actuel est faite avant). Les données sont dans `%APPDATA%\iWillDoIt`.
 
 ## Claude Code
 

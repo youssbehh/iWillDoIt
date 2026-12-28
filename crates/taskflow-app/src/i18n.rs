@@ -12,8 +12,6 @@ thread_local! {
     static ENGLISH: Cell<bool> = const { Cell::new(false) };
 }
 
-pub const LANGS: [(&str, &str); 2] = [("fr", "Français"), ("en", "English")];
-
 fn unquote(s: &str) -> String {
     let s = s.trim();
     let s = s.strip_prefix('"').and_then(|s| s.strip_suffix('"')).unwrap_or(s);
@@ -109,8 +107,8 @@ mod tests {
         set_english(true);
         assert_eq!(tr("Toutes les tâches"), "All tasks");
         assert_eq!(tr("Tâche ajoutée : Appeler Dupont"), "Task added: Appeler Dupont");
-        assert_eq!(tr("{} configuré ({}). Redémarrez-le pour voir TaskFlow.").len() > 0, true);
-        assert_eq!(tr("Cursor configuré (C:\\x\\mcp.json). Redémarrez-le pour voir TaskFlow."), "Cursor set up (C:\\x\\mcp.json). Restart it to see TaskFlow.");
+        assert_eq!(tr("{} configuré ({}). Redémarrez-le pour voir iWillDoIt.").len() > 0, true);
+        assert_eq!(tr("Cursor configuré (C:\\x\\mcp.json). Redémarrez-le pour voir iWillDoIt."), "Cursor set up (C:\\x\\mcp.json). Restart it to see iWillDoIt.");
         assert_eq!(tr("Texte inconnu"), "Texte inconnu");
         set_english(false);
         assert_eq!(tr("Toutes les tâches"), "Toutes les tâches");

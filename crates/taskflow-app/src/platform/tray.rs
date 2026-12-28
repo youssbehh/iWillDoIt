@@ -50,7 +50,7 @@ mod imp {
 
     /// À créer sur le thread principal. `on_event` est appelé sur ce thread.
     pub fn create(on_event: impl Fn(TrayAction) + Send + Sync + Clone + 'static) -> Result<Tray, String> {
-        let open = MenuItem::new("Ouvrir TaskFlow", true, None);
+        let open = MenuItem::new("Ouvrir iWillDoIt", true, None);
         let add = MenuItem::new("Nouvelle tâche…", true, None);
         let float = MenuItem::new("Fenêtre flottante", true, None);
         let quit = MenuItem::new("Quitter", true, None);
@@ -66,7 +66,7 @@ mod imp {
         let (rgba, w, h) = icon_rgba();
         let icon = tray_icon::Icon::from_rgba(rgba, w, h).map_err(|e| e.to_string())?;
         let tray = TrayIconBuilder::new()
-            .with_tooltip("TaskFlow")
+            .with_tooltip("iWillDoIt")
             .with_icon(icon)
             .with_menu(Box::new(menu))
             .with_menu_on_left_click(false)

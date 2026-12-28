@@ -12,8 +12,8 @@ mod imp {
         s.encode_utf16().chain(std::iter::once(0)).collect()
     }
 
-    const MUTEX: &str = "Local\\TaskFlow.SingleInstance";
-    const EVENT: &str = "Local\\TaskFlow.Show";
+    const MUTEX: &str = "Local\\iWillDoIt.SingleInstance";
+    const EVENT: &str = "Local\\iWillDoIt.Show";
 
     pub struct Guard {
         mutex: HANDLE,

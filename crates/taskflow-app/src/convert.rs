@@ -42,21 +42,22 @@ pub fn short_date(d: &str) -> String {
     };
     let today = time::today();
     match (date - today).num_days() {
-        0 => "Aujourd'hui".into(),
-        1 => "Demain".into(),
-        -1 => "Hier".into(),
+        0 => crate::i18n::tr("Aujourd'hui"),
+        1 => crate::i18n::tr("Demain"),
+        -1 => crate::i18n::tr("Hier"),
         _ if chrono::Datelike::year(&date) == chrono::Datelike::year(&today) => date.format("%d/%m").to_string(),
         _ => date.format("%d/%m/%Y").to_string(),
     }
 }
 
-pub fn prio_label(p: Priority) -> &'static str {
-    match p {
+pub fn prio_label(p: Priority) -> String {
+    let s = match p {
         Priority::High => "Haute",
         Priority::Urgent => "Urgente",
         Priority::Critical => "Critique",
-        _ => "",
-    }
+        _ => return String::new(),
+    };
+    crate::i18n::tr(s)
 }
 
 pub fn task_row(t: &TaskSummary) -> TaskRow {

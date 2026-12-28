@@ -20,7 +20,7 @@ use taskflow_core::{backup, Paths, Store};
 slint::include_modules!();
 
 fn fatal(msg: &str) -> ! {
-    platform::notify::show("TaskFlow ne peut pas démarrer", msg);
+    platform::notify::show("iWillDoIt ne peut pas démarrer", msg);
     eprintln!("{msg}");
     std::thread::sleep(std::time::Duration::from_secs(3));
     std::process::exit(1);
@@ -72,6 +72,7 @@ fn main() {
     system::enable_file_drop(&ui);
     system::apply_theme(&app);
     system::apply_language(&app);
+    platform::autostart::migrate_legacy();
     refresh::all(&app);
     if let Some(msg) = restored {
         app.toast(msg);
@@ -87,7 +88,7 @@ fn main() {
         });
     }
     if args.iter().any(|a| a == "--updated") {
-        app.toast(format!("TaskFlow est à jour : version {}.", taskflow_core::APP_VERSION));
+        app.toast(format!("iWillDoIt est à jour : version {}.", taskflow_core::APP_VERSION));
     }
 
     let has_tray = tray.is_some();

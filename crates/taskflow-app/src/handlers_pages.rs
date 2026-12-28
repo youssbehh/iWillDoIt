@@ -162,7 +162,7 @@ pub fn wire(ui: &MainWindow) {
     on!(api, on_ai_configure, |app, i| {
         let Some(c) = crate::mcp_clients::CLIENTS.get(i.max(0) as usize) else { return };
         match crate::mcp_clients::configure(c) {
-            Ok(p) => app.toast(format!("{} configuré ({}). Redémarrez-le pour voir TaskFlow.", c.name, p.display())),
+            Ok(p) => app.toast(format!("{} configuré ({}). Redémarrez-le pour voir iWillDoIt.", c.name, p.display())),
             Err(e) => app.error(format!("{} : {e}", c.name)),
         }
         refresh::settings(app);
@@ -230,8 +230,8 @@ pub fn wire(ui: &MainWindow) {
     });
     on!(api, on_import_task, |app| {
         let Some(path) = rfd::FileDialog::new()
-            .set_title("Importer une tâche TaskFlow")
-            .add_filter("Tâche TaskFlow", &["zip", "json"])
+            .set_title("Importer une tâche iWillDoIt")
+            .add_filter("Tâche iWillDoIt", &["zip", "json"])
             .pick_file()
         else {
             return;

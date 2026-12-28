@@ -1,5 +1,5 @@
-; Installateur TaskFlow (Inno Setup 6) — installation par utilisateur, sans droits administrateur.
-#define AppName "TaskFlow"
+; Installateur iWillDoIt (Inno Setup 6) — installation par utilisateur, sans droits administrateur.
+#define AppName "iWillDoIt"
 #ifndef AppVersion
   #define AppVersion "0.1.0"
 #endif
@@ -16,9 +16,9 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir={#Root}\dist
-OutputBaseFilename=TaskFlow-Setup-{#AppVersion}
+OutputBaseFilename=iWillDoIt-Setup-{#AppVersion}
 SetupIconFile={#Root}\crates\taskflow-app\assets\taskflow.ico
-UninstallDisplayIcon={app}\TaskFlow.exe
+UninstallDisplayIcon={app}\iWillDoIt.exe
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -32,27 +32,27 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Créer une icône sur le Bureau"; GroupDescription: "Raccourcis :"
-Name: "autostart"; Description: "Lancer TaskFlow au démarrage de Windows (rappels actifs)"; GroupDescription: "Démarrage :"; Flags: unchecked
+Name: "autostart"; Description: "Lancer iWillDoIt au démarrage de Windows (rappels actifs)"; GroupDescription: "Démarrage :"; Flags: unchecked
 
 [Files]
-Source: "{#Root}\target\release\TaskFlow.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Root}\target\release\taskflow-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Root}\target\release\iWillDoIt.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Root}\target\release\iwilldoit-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\docs\USER_GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#Root}\docs\CLAUDE_CODE.md"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
-Name: "{userprograms}\{#AppName}"; Filename: "{app}\TaskFlow.exe"; AppUserModelID: "TaskFlow.Desktop"
-Name: "{userdesktop}\{#AppName}"; Filename: "{app}\TaskFlow.exe"; Tasks: desktopicon
+Name: "{userprograms}\{#AppName}"; Filename: "{app}\iWillDoIt.exe"; AppUserModelID: "iWillDoIt.Desktop"
+Name: "{userdesktop}\{#AppName}"; Filename: "{app}\iWillDoIt.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "TaskFlow"; ValueData: """{app}\TaskFlow.exe"" --background"; Tasks: autostart; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "iWillDoIt"; ValueData: """{app}\iWillDoIt.exe"" --background"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\TaskFlow.exe"; Description: "Lancer TaskFlow"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\iWillDoIt.exe"; Description: "Lancer iWillDoIt"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{cmd}"; Parameters: "/C taskkill /IM TaskFlow.exe /F"; Flags: runhidden; RunOnceId: "StopTaskFlow"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM iWillDoIt.exe /F"; Flags: runhidden; RunOnceId: "StopiWillDoIt"
 
 [UninstallDelete]
 Type: dirifempty; Name: "{app}"

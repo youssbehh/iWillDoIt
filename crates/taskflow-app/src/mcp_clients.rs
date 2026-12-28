@@ -1,4 +1,4 @@
-//! Configuration du serveur MCP de TaskFlow dans les assistants IA qui savent
+//! Configuration du serveur MCP de iWillDoIt dans les assistants IA qui savent
 //! lancer un serveur MCP local (STDIO) : Claude Desktop, Cursor, VS Code, Windsurf,
 //! Gemini CLI, Codex, LM Studio. ChatGPT n'accepte que des serveurs distants (HTTPS).
 
@@ -8,11 +8,11 @@ use serde_json::{json, Value};
 
 #[derive(Clone, Copy)]
 enum Format {
-    /// `{"mcpServers": {"taskflow": {...}}}`
+    /// `{"mcpServers": {"iwilldoit": {...}}}`
     McpServers,
-    /// `{"servers": {"taskflow": {"type": "stdio", ...}}}` (VS Code)
+    /// `{"servers": {"iwilldoit": {"type": "stdio", ...}}}` (VS Code)
     Servers,
-    /// `[mcp_servers.taskflow]` (Codex, TOML)
+    /// `[mcp_servers.iwilldoit]` (Codex, TOML)
     CodexToml,
 }
 
@@ -43,9 +43,9 @@ pub const CLIENTS: [Client; 7] = [
 pub fn server_exe() -> String {
     std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("taskflow-mcp.exe")))
+        .and_then(|p| p.parent().map(|d| d.join("iwilldoit-mcp.exe")))
         .map(|p| p.display().to_string())
-        .unwrap_or_else(|| "taskflow-mcp.exe".into())
+        .unwrap_or_else(|| "iwilldoit-mcp.exe".into())
 }
 
 fn toml_string(s: &str) -> String {
@@ -57,11 +57,11 @@ pub fn snippet(c: &Client) -> String {
     let exe = server_exe();
     match c.format {
         Format::McpServers => {
-            serde_json::to_string_pretty(&json!({ "mcpServers": { "taskflow": { "command": exe, "args": [] } } })).unwrap_or_default()
+            serde_json::to_string_pretty(&json!({ "mcpServers": { "iwilldoit": { "command": exe, "args": [] } } })).unwrap_or_default()
         }
-        Format::Servers => serde_json::to_string_pretty(&json!({ "servers": { "taskflow": { "type": "stdio", "command": exe, "args": [] } } }))
+        Format::Servers => serde_json::to_string_pretty(&json!({ "servers": { "iwilldoit": { "type": "stdio", "command": exe, "args": [] } } }))
             .unwrap_or_default(),
-        Format::CodexToml => format!("[mcp_servers.taskflow]\ncommand = {}\nargs = []\n", toml_string(&exe)),
+        Format::CodexToml => format!("[mcp_servers.iwilldoit]\ncommand = {}\nargs = []\n", toml_string(&exe)),
     }
 }
 
@@ -70,10 +70,10 @@ pub fn config_path(c: &Client) -> Option<PathBuf> {
 }
 
 pub fn is_configured(c: &Client) -> bool {
-    config_path(c).and_then(|p| std::fs::read_to_string(p).ok()).is_some_and(|s| s.contains("taskflow-mcp"))
+    config_path(c).and_then(|p| std::fs::read_to_string(p).ok()).is_some_and(|s| s.contains("iwilldoit-mcp"))
 }
 
-/// Ajoute TaskFlow au fichier de configuration (copie `.bak` de l'original), sans toucher au reste.
+/// Ajoute iWillDoIt au fichier de configuration (copie `.bak` de l'original), sans toucher au reste.
 pub fn configure(c: &Client) -> Result<PathBuf, String> {
     let path = config_path(c).ok_or("dossier utilisateur introuvable")?;
     let existing = std::fs::read_to_string(&path).ok();
@@ -85,13 +85,13 @@ pub fn configure(c: &Client) -> Result<PathBuf, String> {
     let new_text = match c.format {
         Format::CodexToml => {
             let mut text = existing.unwrap_or_default();
-            if text.contains("[mcp_servers.taskflow]") {
+            if text.contains("[mcp_servers.iwilldoit]") {
                 return Ok(path);
             }
             if !text.is_empty() && !text.ends_with('\n') {
                 text.push('\n');
             }
-            text.push_str(&format!("\n[mcp_servers.taskflow]\ncommand = {}\nargs = []\n", toml_string(&exe)));
+            text.push_str(&format!("\n[mcp_servers.iwilldoit]\ncommand = {}\nargs = []\n", toml_string(&exe)));
             text
         }
         Format::McpServers | Format::Servers => {
@@ -106,7 +106,7 @@ pub fn configure(c: &Client) -> Result<PathBuf, String> {
             };
             let obj = root.as_object_mut().ok_or("le fichier ne contient pas un objet JSON")?;
             let servers = obj.entry(key).or_insert_with(|| json!({}));
-            servers.as_object_mut().ok_or("section des serveurs invalide")?.insert("taskflow".into(), entry);
+            servers.as_object_mut().ok_or("section des serveurs invalide")?.insert("iwilldoit".into(), entry);
             serde_json::to_string_pretty(&root).map_err(|e| e.to_string())? + "\n"
         }
     };
@@ -125,7 +125,7 @@ mod tests {
     fn snippets_name_the_server() {
         for c in &CLIENTS {
             let s = snippet(c);
-            assert!(s.contains("taskflow") && s.contains("taskflow-mcp"), "{}", c.name);
+            assert!(s.contains("iwilldoit") && s.contains("iwilldoit-mcp"), "{}", c.name);
         }
     }
 }

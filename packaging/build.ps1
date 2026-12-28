@@ -6,7 +6,7 @@ Set-Location $root
 $env:Path = "$env:USERPROFILE\.cargo\bin;$env:LOCALAPPDATA\Programs\winlibs\mingw64\bin;$env:Path"
 
 $version = (Select-String -Path "$root\Cargo.toml" -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
-Write-Host "TaskFlow $version — build Release"
+Write-Host "iWillDoIt $version — build Release"
 cargo build --release -p taskflow-app -p taskflow-mcp
 if ($LASTEXITCODE -ne 0) { throw "échec de la compilation" }
 
@@ -14,13 +14,13 @@ $dist = "$root\dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 
 # Version portable : données dans .\data à côté de l'exécutable.
-$portable = "$dist\TaskFlow-portable"
+$portable = "$dist\iWillDoIt-portable"
 Remove-Item -Recurse -Force $portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$portable\docs" | Out-Null
-Copy-Item "$root\target\release\TaskFlow.exe", "$root\target\release\taskflow-mcp.exe" $portable
-Set-Content -Path "$portable\portable.flag" -Value "Les données sont stockées dans le dossier data à côté de TaskFlow.exe." -Encoding UTF8
+Copy-Item "$root\target\release\iWillDoIt.exe", "$root\target\release\iwilldoit-mcp.exe" $portable
+Set-Content -Path "$portable\portable.flag" -Value "Les données sont stockées dans le dossier data à côté de iWillDoIt.exe." -Encoding UTF8
 Get-ChildItem "$root\docs\*.md" | Copy-Item -Destination "$portable\docs"
-$zip = "$dist\TaskFlow-$version-portable.zip"
+$zip = "$dist\iWillDoIt-$version-portable.zip"
 Remove-Item -Force $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path "$portable\*" -DestinationPath $zip
 Write-Host "Portable : $zip"
@@ -31,7 +31,7 @@ $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFile
 if ($iscc) {
     & $iscc "/DAppVersion=$version" "$root\packaging\taskflow.iss"
     if ($LASTEXITCODE -ne 0) { throw "échec de l'installateur" }
-    Write-Host "Installateur : $dist\TaskFlow-Setup-$version.exe"
+    Write-Host "Installateur : $dist\iWillDoIt-Setup-$version.exe"
 } else {
     Write-Warning "Inno Setup 6 introuvable : installateur non généré (winget install JRSoftware.InnoSetup)."
 }
