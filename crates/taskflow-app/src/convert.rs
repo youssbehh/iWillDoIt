@@ -3,7 +3,9 @@
 use std::rc::Rc;
 
 use slint::{Color, ModelRc, SharedString, VecModel};
-use taskflow_core::{time, TaskSummary};
+use std::collections::HashSet;
+
+use taskflow_core::{time, Priority, Store, TaskSummary};
 
 use crate::TaskRow;
 
@@ -48,6 +50,15 @@ pub fn short_date(d: &str) -> String {
     }
 }
 
+pub fn prio_label(p: Priority) -> &'static str {
+    match p {
+        Priority::High => "Haute",
+        Priority::Urgent => "Urgente",
+        Priority::Critical => "Critique",
+        _ => "",
+    }
+}
+
 pub fn task_row(t: &TaskSummary) -> TaskRow {
     let mut meta = Vec::new();
     if let Some(p) = &t.project {
@@ -55,9 +66,6 @@ pub fn task_row(t: &TaskSummary) -> TaskRow {
     }
     if !t.clients.is_empty() {
         meta.push(t.clients.join(", "));
-    }
-    if !t.tags.is_empty() {
-        meta.push(t.tags.iter().map(|x| format!("#{x}")).collect::<Vec<_>>().join(" "));
     }
     TaskRow {
         id: t.id as i32,
@@ -73,11 +81,31 @@ pub fn task_row(t: &TaskSummary) -> TaskRow {
         steps: if t.steps_total > 0 { format!("{}/{}", t.steps_done, t.steps_total) } else { String::new() }.into(),
         files: t.attachment_count as i32,
         timer: t.timer_running,
+        depth: 0,
+        has_children: t.subtasks_total > 0,
+        expanded: false,
+        subs: if t.subtasks_total > 0 { format!("{}/{}", t.subtasks_done, t.subtasks_total) } else { String::new() }.into(),
+        prio_label: prio_label(t.priority).into(),
+        tags: strings(t.tags.iter().take(3).cloned()),
     }
 }
 
-pub fn rows(v: &[TaskSummary]) -> ModelRc<TaskRow> {
-    model(v.iter().map(task_row).collect())
+/// Lignes avec les sous-tâches des tâches dépliées, indentées sous leur parente.
+pub fn tree_rows(store: &Store, list: &[TaskSummary], expanded: &HashSet<i64>) -> ModelRc<TaskRow> {
+    fn push(store: &Store, out: &mut Vec<TaskRow>, t: &TaskSummary, depth: i32, expanded: &HashSet<i64>) {
+        let open = t.subtasks_total > 0 && expanded.contains(&t.id);
+        out.push(TaskRow { depth, expanded: open, ..task_row(t) });
+        if open && depth < 4 {
+            for c in store.subtasks(t.id).unwrap_or_default() {
+                push(store, out, &c, depth + 1, expanded);
+            }
+        }
+    }
+    let mut out = Vec::with_capacity(list.len());
+    for t in list {
+        push(store, &mut out, t, 0, expanded);
+    }
+    model(out)
 }
 
 pub fn size_text(bytes: i64) -> String {

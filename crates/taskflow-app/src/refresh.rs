@@ -5,7 +5,7 @@ use taskflow_core::store::{POSTIT_COLORS, PROJECT_STATUSES};
 use taskflow_core::{backup, time, Priority, Sort, TaskQuery, View};
 
 use crate::app::{App, Report};
-use crate::convert::{color, model, rows, size_text, strings, task_row, history_text};
+use crate::convert::{color, model, size_text, strings, task_row, history_text};
 use crate::{Api, CardRow, Chip, ClientRow, Column, Detail, FileRow, LineRow, NoteRow, ProjectRow, Stat, StepRow};
 
 pub const VIEW_TITLES: [&str; 6] = ["Aujourd'hui", "À venir", "Toutes les tâches", "Urgentes", "Archivées", "Corbeille"];
@@ -111,7 +111,7 @@ pub fn tasks(app: &App) {
         _ => {
             let list = app.store().list_tasks(&q).report(app).unwrap_or_default();
             api.set_task_count(list.len() as i32);
-            api.set_tasks(rows(&list));
+            api.set_tasks(tree(app, &list));
         }
     }
 }
@@ -150,27 +150,58 @@ fn kanban(app: &App, q: &TaskQuery) {
     api.set_columns(model(cols));
 }
 
+/// Sous-titre d'un post-it : statut, étapes, sous-tâches, pièces jointes.
+pub fn card_subtitle(c: &taskflow_core::BoardCard) -> String {
+    let mut parts = vec![c.status.clone()];
+    if c.steps_total > 0 {
+        parts.push(format!("Étapes {}/{}", c.steps_done, c.steps_total));
+    }
+    if c.subtasks_total > 0 {
+        parts.push(format!("Sous-tâches {}/{}", c.subtasks_done, c.subtasks_total));
+    }
+    if c.attachment_count > 0 {
+        parts.push(format!("PJ {}", c.attachment_count));
+    }
+    parts.join(" · ")
+}
+
+/// Tableau courant (le premier si aucun n'est choisi ou s'il a disparu).
+pub fn current_board(app: &App) -> Option<i64> {
+    let mut store = app.store();
+    let boards = store.list_boards().report(app)?;
+    let wanted = app.st.borrow().board_id;
+    let id = match boards.iter().find(|b| b.id == wanted) {
+        Some(b) => b.id,
+        None => store.first_board().report(app)?,
+    };
+    drop(store);
+    app.st.borrow_mut().board_id = id;
+    Some(id)
+}
+
 pub fn board(app: &App) {
     let ui = app.ui();
     let api = ui.global::<Api>();
-    let mut store = app.store();
-    let Some(id) = store.first_board().report(app) else { return };
+    let Some(id) = current_board(app) else { return };
+    let store = app.store();
+    let boards = store.list_boards().unwrap_or_default();
     let cards = store.board_cards(id).report(app).unwrap_or_default();
+    let items = store.board_items(id).report(app).unwrap_or_default();
     drop(store);
-    app.st.borrow_mut().board_id = id;
+    let link_start = app.st.borrow().link_start;
+    let today = time::today_str();
+    api.set_board_names(strings(boards.iter().map(|b| b.name.clone())));
+    api.set_board_index(boards.iter().position(|b| b.id == id).unwrap_or(0) as i32);
+    api.set_board_linking(link_start.is_some());
     api.set_task_count(cards.len() as i32);
+    api.set_board_items(model(crate::board_render::item_rows(&items, &cards)));
     api.set_cards(model(
         cards
             .iter()
             .map(|c| CardRow {
                 id: c.task_id as i32,
                 title: c.title.clone().into(),
-                sub: format!(
-                    "{}{}",
-                    c.status,
-                    if c.steps_total > 0 { format!(" · {}/{}", c.steps_done, c.steps_total) } else { String::new() }
-                )
-                .into(),
+                sub: card_subtitle(c).into(),
                 x: c.x as f32,
                 y: c.y as f32,
                 w: c.w as f32,
@@ -178,6 +209,15 @@ pub fn board(app: &App) {
                 color: color(if c.color.is_empty() { POSTIT_COLORS[0] } else { &c.color }),
                 done: c.is_done,
                 priority: c.priority.as_i64() as i32,
+                prio_label: crate::convert::prio_label(c.priority).into(),
+                due: crate::convert::due_text(c.due_date.as_deref(), None).into(),
+                overdue: !c.is_done && c.due_date.as_deref().is_some_and(|d| d < today.as_str()),
+                files: c.attachment_count as i32,
+                subs: if c.subtasks_total > 0 { format!("{}/{}", c.subtasks_done, c.subtasks_total) } else { String::new() }
+                    .into(),
+                steps: if c.steps_total > 0 { format!("{}/{}", c.steps_done, c.steps_total) } else { String::new() }.into(),
+                tags: c.tags.iter().map(|t| format!("#{t}")).collect::<Vec<_>>().join(" ").into(),
+                link_start: link_start == Some(c.task_id),
             })
             .collect(),
     ));
@@ -196,8 +236,19 @@ pub fn dashboard(app: &App) {
         stat("En cours", d.in_progress, "#7c3aed"),
         stat("Terminées (7 j)", d.done_last_7_days, "#16a34a"),
     ]));
-    api.set_urgent_tasks(rows(&d.top_urgent));
-    api.set_soon_tasks(rows(&d.due_soon));
+    api.set_urgent_tasks(tree(app, &d.top_urgent));
+    api.set_soon_tasks(tree(app, &d.due_soon));
+    let recent = app
+        .store()
+        .list_tasks(&TaskQuery { include_done: true, sort: Sort::Updated, descending: true, limit: Some(10), ..Default::default() })
+        .unwrap_or_default();
+    api.set_recent_tasks(tree(app, &recent));
+}
+
+/// Lignes d'une liste avec les sous-tâches dépliées.
+pub fn tree(app: &App, list: &[taskflow_core::TaskSummary]) -> slint::ModelRc<crate::TaskRow> {
+    let expanded = app.st.borrow().expanded.clone();
+    crate::convert::tree_rows(&app.store(), list, &expanded)
 }
 
 pub fn clients(app: &App) {
@@ -226,11 +277,11 @@ pub fn clients(app: &App) {
     let tasks = match selected {
         Some(id) if idx.is_some() => app
             .store()
-            .list_tasks(&TaskQuery { client_id: Some(id), include_done: true, include_subtasks: true, ..Default::default() })
+            .list_tasks(&TaskQuery { client_id: Some(id), include_done: true, ..Default::default() })
             .unwrap_or_default(),
         _ => Vec::new(),
     };
-    api.set_client_tasks(rows(&tasks));
+    api.set_client_tasks(tree(app, &tasks));
 }
 
 pub fn projects(app: &App) {
@@ -261,7 +312,7 @@ pub fn projects(app: &App) {
             .unwrap_or_default(),
         _ => Vec::new(),
     };
-    api.set_project_tasks(rows(&tasks));
+    api.set_project_tasks(tree(app, &tasks));
 }
 
 pub fn settings(app: &App) {
@@ -443,7 +494,7 @@ pub fn detail(app: &App, reset: bool) {
                 })
                 .collect(),
         ),
-        subtasks: rows(&d.subtasks),
+        subtasks: tree(app, &d.subtasks),
         progress: if d.steps_total > 0 { d.steps_done as f32 / d.steps_total as f32 } else { 0.0 },
         progress_text: if d.steps_total > 0 {
             format!("{}/{} · {} %", d.steps_done, d.steps_total, d.steps_done * 100 / d.steps_total)

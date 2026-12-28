@@ -38,6 +38,7 @@ export component DashboardPage inherits Rectangle {
                             compact: true;
                             open => { Api.select-task(t.id); }
                             toggle => { Api.toggle-done(t.id); }
+                            expand => { Api.toggle-expand(t.id); }
                         }
                     }
                 }
@@ -57,7 +58,28 @@ export component DashboardPage inherits Rectangle {
                             compact: true;
                             open => { Api.select-task(t.id); }
                             toggle => { Api.toggle-done(t.id); }
+                            expand => { Api.toggle-expand(t.id); }
                         }
+                    }
+                }
+            }
+            Panel {
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 6px;
+                    alignment: start;
+                    SectionTitle { text: "Tâches récentes"; }
+                    if Api.recent-tasks.length == 0 : Text {
+                        text: "Aucune tâche pour l'instant.";
+                        color: Theme.muted;
+                        font-size: 12px;
+                    }
+                    for t in Api.recent-tasks : TaskLine {
+                        task: t;
+                        selected: Api.has-detail && Api.detail.id == t.id;
+                        open => { Api.select-task(t.id); }
+                        toggle => { Api.toggle-done(t.id); }
+                        expand => { Api.toggle-expand(t.id); }
                     }
                 }
             }
@@ -168,6 +190,7 @@ export component ClientsPage inherits Rectangle {
                             task: t;
                             open => { Api.select-task(t.id); }
                             toggle => { Api.toggle-done(t.id); }
+                            expand => { Api.toggle-expand(t.id); }
                         }
                     }
                 }
@@ -287,6 +310,7 @@ export component ProjectsPage inherits Rectangle {
                             task: t;
                             open => { Api.select-task(t.id); }
                             toggle => { Api.toggle-done(t.id); }
+                            expand => { Api.toggle-expand(t.id); }
                         }
                     }
                 }

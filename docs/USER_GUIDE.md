@@ -34,8 +34,14 @@ Cliquez sur une tâche pour ouvrir sa fiche à droite :
 
 ## Vues
 
-- **Liste**, **Kanban** (glissez les cartes d'une colonne à l'autre) et
-  **Tableau blanc** (post-it libres : glisser pour déplacer, ◐ pour la couleur).
+- **Liste** : le chevron ▸ déplie les sous-tâches d'une tâche. Chaque ligne montre la
+  priorité, les étiquettes, les pièces jointes (PJ), les étapes, les sous-tâches et l'échéance.
+- **Kanban** : glissez les cartes d'une colonne à l'autre ; les mêmes mentions y figurent.
+- **Tableau blanc** : post-it libres (glisser pour déplacer, ◐ pour la couleur) et outils
+  de dessin : crayon, rectangle, ellipse, ligne, flèche, texte, **lien** entre deux tâches
+  (cliquez sur la tâche de départ puis sur celle d'arrivée), gomme, annuler. Six couleurs,
+  trois épaisseurs, plusieurs tableaux. *Exporter SVG* enregistre tout le tableau,
+  *Exporter PNG* la partie visible. Le bouton *Au tableau* d'une fiche y pose la tâche.
 - Aujourd'hui, À venir, Toutes, Urgentes, Archivées, Corbeille.
 - Filtres par projet et client, tri, affichage des tâches terminées.
 - La recherche en haut cherche partout : titres, descriptions, notes, étapes,
@@ -44,7 +50,7 @@ Cliquez sur une tâche pour ouvrir sa fiche à droite :
 ## Fenêtre flottante
 
 **Ctrl+Alt+Espace** (ou *Fenêtre flottante ↗*) ouvre une petite fenêtre toujours
-au premier plan avec les tâches du jour et urgentes. ◎ lance le **mode
+au premier plan : onglets Aujourd'hui, Urgentes, Toutes, À venir, sous-tâches dépliables. ◎ lance le **mode
 concentration** : une seule tâche, son chronomètre et ses étapes. 📌 détache la
 fenêtre du premier plan.
 
@@ -69,3 +75,8 @@ actuel est faite avant). Les données sont dans `%APPDATA%\TaskFlow`.
 Voir [CLAUDE_CODE.md](CLAUDE_CODE.md). En bref : Paramètres → activer l'accès,
 choisir la permission, puis *Copier la commande* et la coller une fois dans un
 terminal.
+
+## Menu
+
+Le bouton « < » en haut du menu de gauche le réduit à ses icônes (réglage mémorisé).
+Le tableau de bord liste aussi les tâches récemment créées ou modifiées.

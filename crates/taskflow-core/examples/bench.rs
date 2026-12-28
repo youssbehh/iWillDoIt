@@ -35,7 +35,7 @@ fn main() -> Result<()> {
         let words = ["analyser", "corriger", "facture", "export", "client", "rapport", "réunion", "serveur", "écran", "paiement"];
         for i in existing..n {
             let w = |k: usize| words[(i * 7 + k * 3) % words.len()];
-            store.create_task(&NewTask {
+            let id = store.create_task(&NewTask {
                 title: format!("{} {} n°{i}", w(0), w(1)),
                 description: format!("Description détaillée de la tâche {i} : {} {} {}.", w(2), w(3), w(4)),
                 priority: Priority::from_i64((i % 5) as i64),
@@ -47,6 +47,11 @@ fn main() -> Result<()> {
                 steps: (0..(i % 4)).map(|k| format!("Étape {k}")).collect(),
                 ..Default::default()
             })?;
+            if i % 10 == 0 {
+                for k in 0..2 {
+                    store.create_task(&NewTask { title: format!("Sous-tâche {k} de n°{i}"), parent_id: Some(id), ..Default::default() })?;
+                }
+            }
         }
         println!("création de {} tâches : {:.0} ms", n - existing, ms(t));
     }

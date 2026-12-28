@@ -1,10 +1,10 @@
 //! Fenêtre flottante toujours au premier plan et mode concentration.
 
 use slint::ComponentHandle;
-use taskflow_core::{time, TaskQuery, View};
+use taskflow_core::{time, Sort, TaskQuery, View};
 
 use crate::app::{with_app, App, Report};
-use crate::convert::{model, rows};
+use crate::convert::model;
 use crate::{handlers_tasks, refresh, FloatWindow, StepRow};
 
 pub fn show(app: &App) {
@@ -33,18 +33,22 @@ pub fn refresh(app: &App) {
     if !f.window().is_visible() && app.st.borrow().focus.is_none() {
         return;
     }
+    let view = app.st.borrow().float_view;
+    f.set_view(view);
+    let view = match view {
+        1 => View::Urgent,
+        2 => View::All,
+        3 => View::Upcoming,
+        _ => View::Today,
+    };
+    let sort = if view == View::Upcoming { Sort::Due } else { Sort::Smart };
+    let list = app.store().list_tasks(&TaskQuery { view, sort, limit: Some(300), ..Default::default() }).unwrap_or_default();
+    f.set_tasks(refresh::tree(app, &list));
     let store = app.store();
-    let mut list = store.list_tasks(&TaskQuery { view: View::Today, limit: Some(100), ..Default::default() }).unwrap_or_default();
-    for t in store.list_tasks(&TaskQuery { view: View::Urgent, limit: Some(50), ..Default::default() }).unwrap_or_default() {
-        if !list.iter().any(|x| x.id == t.id) {
-            list.push(t);
-        }
-    }
     let focus = app.st.borrow().focus;
     let detail = focus.and_then(|id| store.task_detail(id).ok());
     let elapsed = focus.and_then(|id| store.elapsed_secs(id).ok()).unwrap_or(0);
     drop(store);
-    f.set_tasks(rows(&list));
     match detail {
         Some(d) if d.task.deleted_at.is_none() => {
             f.set_focus_id(d.task.id as i32);
@@ -127,4 +131,12 @@ pub fn wire(f: &FloatWindow) {
         })
     });
     f.on_open_main(|| with_app(crate::system::show_main_rc));
+    f.on_set_view(|v| {
+        with_app(|app| {
+            app.st.borrow_mut().float_view = v;
+            app.store().set_setting("float.view", &v.to_string()).ok();
+            refresh(app);
+        })
+    });
+    f.on_expand(|id| with_app(|app| handlers_tasks::toggle_expand(app, id as i64)));
 }

@@ -1,6 +1,6 @@
-import { ListView, ScrollView, Button } from "std-widgets.slint";
-import { Theme, Api, TaskRow, Column, CardRow } from "types.slint";
-import { TaskLine } from "widgets.slint";
+import { ListView, ScrollView, Button, ComboBox, LineEdit } from "std-widgets.slint";
+import { Theme, Api, TaskRow, Column, CardRow, ItemRow } from "types.slint";
+import { TaskLine, TaskBadges, Badge, LinkButton, Seg } from "widgets.slint";
 
 export component TaskListView inherits Rectangle {
     if Api.tasks.length == 0 : Text {
@@ -16,6 +16,7 @@ export component TaskListView inherits Rectangle {
                 selected: Api.has-detail && Api.detail.id == t.id;
                 open => { Api.select-task(t.id); }
                 toggle => { Api.toggle-done(t.id); }
+                expand => { Api.toggle-expand(t.id); }
             }
         }
     }
@@ -24,13 +25,14 @@ export component TaskListView inherits Rectangle {
 component KanbanCard inherits Rectangle {
     in property <TaskRow> task;
     in property <bool> ghost;
-    height: 84px;
+    height: 104px;
     border-radius: 8px;
     background: Theme.panel;
     border-width: 1px;
     border-color: Api.has-detail && Api.detail.id == task.id ? Theme.accent : Theme.border;
     drop-shadow-blur: ghost ? 12px : 2px;
     drop-shadow-color: #0000001a;
+    clip: true;
     Rectangle {
         x: 0;
         width: 4px;
@@ -58,24 +60,24 @@ component KanbanCard inherits Rectangle {
                 overflow: elide;
                 horizontal-stretch: 1;
             }
-            if root.task.steps != "" : Text {
-                text: root.task.steps;
-                font-size: 11px;
-                color: Theme.muted;
-            }
             Text {
                 text: root.task.due;
                 font-size: 11px;
                 color: root.task.overdue ? Theme.danger : Theme.muted;
+                font-weight: root.task.overdue ? 700 : 400;
             }
+        }
+        HorizontalLayout {
+            TaskBadges { task: root.task; }
+            Rectangle { horizontal-stretch: 1; }
         }
     }
 }
 
 export component KanbanView inherits Rectangle {
-    property <length> col-w: 270px;
-    property <length> pitch: 284px;
-    property <length> card-pitch: 92px;
+    property <length> col-w: 280px;
+    property <length> pitch: 294px;
+    property <length> card-pitch: 112px;
     property <length> header: 44px;
     property <int> drag-col: -1;
     property <int> drag-row: -1;
@@ -176,6 +178,7 @@ export component KanbanView inherits Rectangle {
 
 component PostIt inherits Rectangle {
     in property <CardRow> card;
+    in property <bool> interactive;
     property <length> dx;
     property <length> dy;
     property <bool> dragging;
@@ -185,11 +188,14 @@ component PostIt inherits Rectangle {
     height: card.h;
     background: card.color;
     border-radius: 4px;
+    border-width: card.link-start ? 3px : 0;
+    border-color: Theme.accent;
     drop-shadow-blur: dragging ? 16px : 6px;
     drop-shadow-offset-y: 2px;
     drop-shadow-color: #00000026;
-    z: dragging ? 10 : 0;
+    clip: true;
     TouchArea {
+        enabled: root.interactive;
         mouse-cursor: root.dragging ? MouseCursor.grabbing : MouseCursor.grab;
         pointer-event(ev) => {
             if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
@@ -216,8 +222,23 @@ component PostIt inherits Rectangle {
         }
     }
     VerticalLayout {
-        padding: 12px;
-        spacing: 6px;
+        padding: 10px;
+        spacing: 4px;
+        HorizontalLayout {
+            spacing: 4px;
+            if root.card.prio-label != "" : Badge {
+                text: root.card.prio-label;
+                fg: Theme.prio-color(root.card.priority).darker(0.25);
+                bg: #ffffff99;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                text: root.card.due;
+                font-size: 11px;
+                color: root.card.overdue ? Theme.danger : #4b5563;
+                font-weight: root.card.overdue ? 700 : 400;
+            }
+        }
         Text {
             text: root.card.title;
             wrap: word-wrap;
@@ -226,17 +247,23 @@ component PostIt inherits Rectangle {
             vertical-stretch: 1;
             color: root.card.done ? #6b7280 : #1f2937;
         }
+        if root.card.tags != "" : Text {
+            text: root.card.tags;
+            font-size: 10px;
+            color: #4338ca;
+            overflow: elide;
+        }
         HorizontalLayout {
             spacing: 4px;
             Text {
                 text: root.card.sub;
-                font-size: 11px;
+                font-size: 10px;
                 color: #4b5563;
                 overflow: elide;
                 horizontal-stretch: 1;
                 vertical-alignment: center;
             }
-            Rectangle {
+            if root.interactive : Rectangle {
                 width: 18px;
                 height: 18px;
                 border-radius: 9px;
@@ -250,7 +277,7 @@ component PostIt inherits Rectangle {
                     clicked => { Api.board-color(root.card.id); }
                 }
             }
-            Rectangle {
+            if root.interactive : Rectangle {
                 width: 18px;
                 height: 18px;
                 border-radius: 9px;
@@ -268,25 +295,337 @@ component PostIt inherits Rectangle {
     }
 }
 
+component Swatch inherits Rectangle {
+    in property <color> tint;
+    in property <bool> active;
+    callback clicked();
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background: tint;
+    border-width: active ? 3px : 1px;
+    border-color: active ? #ffffff : #00000022;
+    drop-shadow-blur: active ? 4px : 0;
+    drop-shadow-color: #00000055;
+    TouchArea {
+        clicked => { root.clicked(); }
+        mouse-cursor: pointer;
+    }
+}
+
 export component BoardView inherits Rectangle {
+    property <bool> drawing;
+    property <string> cmd;
+    property <string> pts;
+    property <length> sx;
+    property <length> sy;
+    property <length> cx;
+    property <length> cy;
+    property <length> minx;
+    property <length> miny;
+    property <length> maxx;
+    property <length> maxy;
+    property <int> sel-item: -1;
+    property <length> sel-dx;
+    property <length> sel-dy;
+    property <color> pen: Api.board-colors[Api.board-color-index];
+    property <length> pen-w: Api.board-widths[Api.board-width-index];
+    property <length> ax: Math.min(sx, cx);
+    property <length> ay: Math.min(sy, cy);
+    property <length> bx: Math.max(sx, cx);
+    property <length> by: Math.max(sy, cy);
+    property <float> rx: (bx - ax) / 2px;
+    property <float> ry: (by - ay) / 2px;
+    property <string> shape-cmd: Api.board-tool == 2
+        ? "M " + ax / 1px + " " + ay / 1px + " L " + bx / 1px + " " + ay / 1px + " L " + bx / 1px + " " + by / 1px + " L " + ax / 1px + " " + by / 1px + " Z"
+        : Api.board-tool == 3
+        ? "M " + ax / 1px + " " + (ay / 1px + ry) + " A " + Math.max(rx, 0.5) + " " + Math.max(ry, 0.5) + " 0 1 0 " + bx / 1px + " " + (ay / 1px + ry) + " A " + Math.max(rx, 0.5) + " " + Math.max(ry, 0.5) + " 0 1 0 " + ax / 1px + " " + (ay / 1px + ry) + " Z"
+        : "M " + sx / 1px + " " + sy / 1px + " L " + cx / 1px + " " + cy / 1px;
     background: #fbfaf7;
     border-radius: 8px;
     clip: true;
-    ScrollView {
-        content-width: 3000px;
-        content-height: 2000px;
-        for c in Api.cards : PostIt {
-            card: c;
+
+    VerticalLayout {
+        Rectangle {
+            background: Theme.panel;
+            border-width: 1px;
+            border-color: Theme.border;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 6px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    ComboBox {
+                        width: 190px;
+                        model: Api.board-names;
+                        current-index: Api.board-index;
+                        selected => { Api.board-select(self.current-index); }
+                    }
+                    LinkButton {
+                        text: "+ Nouveau tableau";
+                        clicked => { Api.board-new(); }
+                    }
+                    LinkButton {
+                        text: "Supprimer le tableau";
+                        fg: Theme.muted;
+                        clicked => { Api.board-delete(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    LinkButton {
+                        text: "Ajouter les tâches ouvertes";
+                        clicked => { Api.board-add-open(); }
+                    }
+                    LinkButton {
+                        text: "Annuler";
+                        clicked => { Api.board-undo(); }
+                    }
+                    LinkButton {
+                        text: "Effacer les dessins";
+                        fg: Theme.muted;
+                        clicked => { Api.board-clear(); }
+                    }
+                    LinkButton {
+                        text: "Exporter SVG";
+                        clicked => { Api.board-export-svg(); }
+                    }
+                    LinkButton {
+                        text: "Exporter PNG";
+                        clicked => { Api.board-export-png(canvas.absolute-position.x, canvas.absolute-position.y, canvas.width, canvas.height); }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 10px;
+                    Rectangle {
+                        background: #eceef4;
+                        border-radius: 8px;
+                        width: tools.preferred-width + 6px;
+                        height: 34px;
+                        tools := HorizontalLayout {
+                            padding: 3px;
+                            Seg { text: "Sélection"; active: Api.board-tool == 0; clicked => { Api.board-tool = 0; } }
+                            Seg { text: "Déplacer"; active: Api.board-tool == 9; clicked => { Api.board-tool = 9; } }
+                            Seg { text: "Crayon"; active: Api.board-tool == 1; clicked => { Api.board-tool = 1; } }
+                            Seg { text: "Rectangle"; active: Api.board-tool == 2; clicked => { Api.board-tool = 2; } }
+                            Seg { text: "Ellipse"; active: Api.board-tool == 3; clicked => { Api.board-tool = 3; } }
+                            Seg { text: "Ligne"; active: Api.board-tool == 4; clicked => { Api.board-tool = 4; } }
+                            Seg { text: "Flèche"; active: Api.board-tool == 5; clicked => { Api.board-tool = 5; } }
+                            Seg { text: "Texte"; active: Api.board-tool == 6; clicked => { Api.board-tool = 6; } }
+                            Seg { text: "Lien"; active: Api.board-tool == 7; clicked => { Api.board-tool = 7; } }
+                            Seg { text: "Gomme"; active: Api.board-tool == 8; clicked => { Api.board-tool = 8; } }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        for c[i] in Api.board-colors : VerticalLayout {
+                            alignment: center;
+                            Swatch {
+                                tint: c;
+                                active: Api.board-color-index == i;
+                                clicked => { Api.board-color-index = i; }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        background: #eceef4;
+                        border-radius: 8px;
+                        width: widths.preferred-width + 6px;
+                        height: 34px;
+                        widths := HorizontalLayout {
+                            padding: 3px;
+                            Seg { text: "Fin"; active: Api.board-width-index == 0; clicked => { Api.board-width-index = 0; } }
+                            Seg { text: "Moyen"; active: Api.board-width-index == 1; clicked => { Api.board-width-index = 1; } }
+                            Seg { text: "Épais"; active: Api.board-width-index == 2; clicked => { Api.board-width-index = 2; } }
+                        }
+                    }
+                    if Api.board-tool == 6 : LineEdit {
+                        placeholder-text: "Texte à placer, puis cliquez sur le tableau";
+                        text <=> Api.board-text;
+                    }
+                    if Api.board-tool == 7 : Text {
+                        text: Api.board-linking ? "Cliquez maintenant sur la tâche d'arrivée" : "Cliquez sur la tâche de départ, puis sur celle d'arrivée";
+                        color: Theme.accent;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    if Api.board-tool == 9 : Text {
+                        text: "Faites glisser un dessin pour le déplacer";
+                        color: Theme.muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    if Api.board-tool == 8 : Text {
+                        text: "Cliquez sur un dessin pour l'effacer";
+                        color: Theme.muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+            }
+        }
+
+        canvas := ScrollView {
+            vertical-stretch: 1;
+            content-width: 4000px;
+            content-height: 3000px;
+            Rectangle {
+                x: 0;
+                y: 0;
+                width: 4000px;
+                height: 3000px;
+                TouchArea {
+                    enabled: Api.board-tool == 0;
+                    pointer-event(ev) => {
+                        if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                            root.sel-item = Api.board-hit(self.mouse-x, self.mouse-y);
+                            root.sel-dx = 0;
+                            root.sel-dy = 0;
+                        }
+                        if ev.kind == PointerEventKind.up && root.sel-item > 0 {
+                            if root.sel-dx > 2px || root.sel-dx < -2px || root.sel-dy > 2px || root.sel-dy < -2px {
+                                Api.board-item-move(root.sel-item, root.sel-dx, root.sel-dy);
+                            }
+                            root.sel-item = -1;
+                            root.sel-dx = 0;
+                            root.sel-dy = 0;
+                        }
+                    }
+                    moved => {
+                        if self.pressed && root.sel-item > 0 {
+                            root.sel-dx = self.mouse-x - self.pressed-x;
+                            root.sel-dy = self.mouse-y - self.pressed-y;
+                        }
+                    }
+                }
+                for c in Api.cards : PostIt {
+                    card: c;
+                    interactive: Api.board-tool == 0;
+                }
+                for it in Api.board-items : Rectangle {
+                    x: it.x + (it.id == root.sel-item ? root.sel-dx : 0);
+                    y: it.y + (it.id == root.sel-item ? root.sel-dy : 0);
+                    width: it.w;
+                    height: it.h;
+                    if !it.is-text : Path {
+                        width: parent.width;
+                        height: parent.height;
+                        viewbox-x: it.x / 1px;
+                        viewbox-y: it.y / 1px;
+                        viewbox-width: it.w / 1px;
+                        viewbox-height: it.h / 1px;
+                        commands: it.commands;
+                        stroke: it.stroke;
+                        stroke-width: it.stroke-width;
+                        fill: transparent;
+                    }
+                    if it.is-text : Text {
+                        text: it.text;
+                        color: it.stroke;
+                        font-size: it.font-size;
+                        font-weight: 600;
+                        vertical-alignment: top;
+                    }
+                }
+                if root.drawing && Api.board-tool == 1 : Path {
+                    x: root.minx - 12px;
+                    y: root.miny - 12px;
+                    width: root.maxx - root.minx + 24px;
+                    height: root.maxy - root.miny + 24px;
+                    viewbox-x: (root.minx - 12px) / 1px;
+                    viewbox-y: (root.miny - 12px) / 1px;
+                    viewbox-width: (root.maxx - root.minx + 24px) / 1px;
+                    viewbox-height: (root.maxy - root.miny + 24px) / 1px;
+                    commands: root.cmd;
+                    stroke: root.pen;
+                    stroke-width: root.pen-w;
+                    fill: transparent;
+                }
+                if root.drawing && Api.board-tool >= 2 && Api.board-tool <= 5 : Path {
+                    x: root.ax - 12px;
+                    y: root.ay - 12px;
+                    width: root.bx - root.ax + 24px;
+                    height: root.by - root.ay + 24px;
+                    viewbox-x: (root.ax - 12px) / 1px;
+                    viewbox-y: (root.ay - 12px) / 1px;
+                    viewbox-width: (root.bx - root.ax + 24px) / 1px;
+                    viewbox-height: (root.by - root.ay + 24px) / 1px;
+                    commands: root.shape-cmd;
+                    stroke: root.pen;
+                    stroke-width: root.pen-w;
+                    fill: transparent;
+                }
+                if Api.board-tool != 0 : TouchArea {
+                    mouse-cursor: Api.board-tool == 8 ? MouseCursor.pointer : Api.board-tool == 9 ? MouseCursor.move : MouseCursor.crosshair;
+                    pointer-event(ev) => {
+                        if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                            if Api.board-tool == 1 {
+                                root.drawing = true;
+                                root.cmd = "M " + Math.round(self.mouse-x / 1px) + " " + Math.round(self.mouse-y / 1px);
+                                root.pts = Math.round(self.mouse-x / 1px) + "," + Math.round(self.mouse-y / 1px);
+                                root.minx = self.mouse-x;
+                                root.maxx = self.mouse-x;
+                                root.miny = self.mouse-y;
+                                root.maxy = self.mouse-y;
+                            } else if Api.board-tool >= 2 && Api.board-tool <= 5 {
+                                root.drawing = true;
+                                root.sx = self.mouse-x;
+                                root.sy = self.mouse-y;
+                                root.cx = self.mouse-x;
+                                root.cy = self.mouse-y;
+                            } else if Api.board-tool == 9 {
+                                root.sel-item = Api.board-hit(self.mouse-x, self.mouse-y);
+                                root.sel-dx = 0;
+                                root.sel-dy = 0;
+                            } else {
+                                Api.board-click(self.mouse-x, self.mouse-y);
+                            }
+                        }
+                        if ev.kind == PointerEventKind.up && Api.board-tool == 9 && root.sel-item > 0 {
+                            if root.sel-dx > 2px || root.sel-dx < -2px || root.sel-dy > 2px || root.sel-dy < -2px {
+                                Api.board-item-move(root.sel-item, root.sel-dx, root.sel-dy);
+                            }
+                            root.sel-item = -1;
+                            root.sel-dx = 0;
+                            root.sel-dy = 0;
+                        }
+                        if ev.kind == PointerEventKind.up && root.drawing {
+                            if Api.board-tool == 1 {
+                                Api.board-add-stroke(root.pts);
+                            } else if (root.bx - root.ax) > 4px || (root.by - root.ay) > 4px {
+                                Api.board-add-shape(Api.board-tool, root.sx, root.sy, root.cx, root.cy);
+                            }
+                            root.drawing = false;
+                            root.cmd = "";
+                            root.pts = "";
+                        }
+                    }
+                    moved => {
+                        if self.pressed && Api.board-tool == 9 && root.sel-item > 0 {
+                            root.sel-dx = self.mouse-x - self.pressed-x;
+                            root.sel-dy = self.mouse-y - self.pressed-y;
+                        }
+                        if self.pressed && root.drawing {
+                            if Api.board-tool == 1 {
+                                root.cmd = root.cmd + " L " + Math.round(self.mouse-x / 1px) + " " + Math.round(self.mouse-y / 1px);
+                                root.pts = root.pts + " " + Math.round(self.mouse-x / 1px) + "," + Math.round(self.mouse-y / 1px);
+                                root.minx = Math.min(root.minx, self.mouse-x);
+                                root.maxx = Math.max(root.maxx, self.mouse-x);
+                                root.miny = Math.min(root.miny, self.mouse-y);
+                                root.maxy = Math.max(root.maxy, self.mouse-y);
+                            } else {
+                                root.cx = self.mouse-x;
+                                root.cy = self.mouse-y;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-    if Api.cards.length == 0 : Text {
-        text: "Tableau blanc vide : ajoutez-y vos tâches ouvertes, puis déplacez les post-it librement.";
+    if Api.cards.length == 0 && Api.board-items.length == 0 : Text {
+        y: 120px;
+        height: parent.height - 120px;
+        text: "Tableau vide : ajoutez vos tâches ouvertes, dessinez, reliez les tâches entre elles…";
         color: Theme.muted;
-    }
-    Button {
-        x: parent.width - self.width - 20px;
-        y: parent.height - self.height - 20px;
-        text: "Ajouter les tâches ouvertes";
-        clicked => { Api.board-add-open(); }
     }
 }

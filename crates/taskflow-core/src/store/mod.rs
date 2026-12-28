@@ -2,6 +2,7 @@
 //! validation, transaction, historique et index de recherche.
 
 mod attachments;
+mod board_items;
 mod boards;
 mod clients;
 mod dashboard;
@@ -24,6 +25,7 @@ use crate::model::Origin;
 use crate::paths::Paths;
 use crate::{db, Result};
 
+pub use board_items::{format_points, parse_points, BOARD_ITEM_KINDS};
 pub use boards::POSTIT_COLORS;
 pub use clients::ClientTasks;
 pub use projects::PROJECT_STATUSES;

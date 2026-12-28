@@ -12,6 +12,12 @@ export struct TaskRow {
     steps: string,
     files: int,
     timer: bool,
+    depth: int,
+    has-children: bool,
+    expanded: bool,
+    subs: string,
+    prio-label: string,
+    tags: [string],
 }
 
 export struct Column {
@@ -33,6 +39,28 @@ export struct CardRow {
     color: color,
     done: bool,
     priority: int,
+    prio-label: string,
+    due: string,
+    overdue: bool,
+    files: int,
+    subs: string,
+    steps: string,
+    tags: string,
+    link-start: bool,
+}
+
+export struct ItemRow {
+    id: int,
+    is-text: bool,
+    commands: string,
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    stroke: color,
+    stroke-width: length,
+    text: string,
+    font-size: length,
 }
 
 export struct Chip {
@@ -199,6 +227,18 @@ export global Api {
     in-out property <int> client-rev;
     in-out property <int> project-rev;
     in-out property <int> quick-add-rev;
+    in-out property <bool> side-collapsed;
+    in-out property <[TaskRow]> recent-tasks;
+    in-out property <[ItemRow]> board-items;
+    in-out property <[string]> board-names;
+    in-out property <int> board-index;
+    in-out property <int> board-tool: 0;
+    in-out property <[color]> board-colors: [#1f2937, #dc2626, #2563eb, #16a34a, #f59e0b, #7c3aed];
+    in-out property <int> board-color-index: 0;
+    in-out property <[length]> board-widths: [2px, 4px, 8px];
+    in-out property <int> board-width-index: 1;
+    in-out property <string> board-text;
+    in-out property <bool> board-linking;
 
     callback navigate(int);
     callback set-view(int);
@@ -271,4 +311,19 @@ export global Api {
     callback status-delete(int);
     callback template-use(int);
     callback template-delete(int);
+    callback toggle-expand(int);
+    callback toggle-side();
+    callback add-to-board();
+    callback board-select(int);
+    callback board-new();
+    callback board-delete();
+    callback board-undo();
+    callback board-clear();
+    callback board-export-svg();
+    callback board-export-png(length, length, length, length);
+    callback board-add-stroke(string);
+    callback board-add-shape(int, length, length, length, length);
+    callback board-click(length, length);
+    callback board-hit(length, length) -> int;
+    callback board-item-move(int, length, length);
 }

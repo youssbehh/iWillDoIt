@@ -1,9 +1,42 @@
 import { CheckBox } from "std-widgets.slint";
 import { Theme, TaskRow, Api } from "types.slint";
 
+export global Icons {
+    out property <string> dashboard: "M3 3h7v9H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 16h7v5H3z";
+    out property <string> all: "M8 6h13 M8 12h13 M8 18h13 M3 6h1.5 M3 12h1.5 M3 18h1.5";
+    out property <string> today: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M10.5 14h3v3h-3z";
+    out property <string> upcoming: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15.5h8 M13 13l3 2.5l-3 2.5";
+    out property <string> urgent: "M12 3L22 20H2z M12 9v5 M12 16.5v1";
+    out property <string> archived: "M3 4h18v5H3z M5 9v11h14V9 M10 13h4";
+    out property <string> trash: "M3 6h18 M8 6V4h8v2 M6 6l1 15h10l1-15 M10 11v6 M14 11v6";
+    out property <string> clients: "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6";
+    out property <string> projects: "M3 6h6l2 2h10v12H3z";
+    out property <string> settings: "M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M4.9 19.1l2.1-2.1 M17 7l2.1-2.1";
+    out property <string> float: "M4 4h16v16H4z M4 9h16 M9 14h7 M13 11l3 3l-3 3";
+    out property <string> collapse: "M15 6l-6 6l6 6";
+    out property <string> expand: "M9 6l6 6l-6 6";
+}
+
+export component Icon inherits Path {
+    in property <string> icon;
+    in property <color> tint: Theme.side-fg;
+    width: 18px;
+    height: 18px;
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: icon;
+    stroke: tint;
+    stroke-width: 1.8px;
+    fill: transparent;
+}
+
 export component NavItem inherits Rectangle {
     in property <string> text;
+    in property <string> icon;
     in property <bool> active;
+    in property <bool> collapsed;
     in property <string> badge;
     callback clicked();
     height: 34px;
@@ -14,16 +47,25 @@ export component NavItem inherits Rectangle {
         mouse-cursor: pointer;
     }
     HorizontalLayout {
-        padding-left: 12px;
+        padding-left: root.collapsed ? 9px : 10px;
         padding-right: 10px;
-        Text {
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                icon: root.icon;
+                tint: root.active ? #ffffff : Theme.side-fg;
+            }
+        }
+        if !root.collapsed : Text {
             text: root.text;
             color: root.active ? #ffffff : Theme.side-fg;
             vertical-alignment: center;
             font-size: 13px;
             horizontal-stretch: 1;
+            overflow: elide;
         }
-        if root.badge != "" : Text {
+        if !root.collapsed && root.badge != "" : Text {
             text: root.badge;
             color: root.active ? #ffffff : Theme.side-fg;
             vertical-alignment: center;
@@ -50,6 +92,44 @@ export component LinkButton inherits Rectangle {
         font-size: 12px;
         vertical-alignment: center;
         horizontal-alignment: center;
+    }
+}
+
+export component Seg inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    in property <length> font-size: 12px;
+    callback clicked();
+    height: 28px;
+    width: label.preferred-width + 18px;
+    border-radius: 6px;
+    background: active ? Theme.panel : touch.has-hover ? #ffffffaa : transparent;
+    drop-shadow-blur: active ? 3px : 0;
+    drop-shadow-color: #0000001a;
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+        mouse-cursor: pointer;
+    }
+    label := Text {
+        text: root.text;
+        font-size: root.font-size;
+        color: root.active ? Theme.text : Theme.muted;
+        font-weight: root.active ? 600 : 400;
+    }
+}
+
+export component Badge inherits Rectangle {
+    in property <string> text;
+    in property <color> fg: Theme.muted;
+    in property <color> bg: #f1f2f6;
+    height: 18px;
+    width: label.preferred-width + 10px;
+    border-radius: 4px;
+    background: bg;
+    label := Text {
+        text: root.text;
+        font-size: 10px;
+        color: root.fg;
     }
 }
 
@@ -99,23 +179,66 @@ export component Panel inherits Rectangle {
     border-color: Theme.border;
 }
 
+/// Badges d'une tâche : priorité, étiquettes, pièces jointes, étapes, sous-tâches, chronomètre.
+export component TaskBadges inherits HorizontalLayout {
+    in property <TaskRow> task;
+    spacing: 4px;
+    if task.prio-label != "" : Badge {
+        text: task.prio-label;
+        fg: Theme.prio-color(task.priority).darker(0.2);
+        bg: Theme.prio-color(task.priority).with-alpha(0.14);
+    }
+    for tag in task.tags : Badge {
+        text: "#" + tag;
+        fg: Theme.accent;
+        bg: Theme.accent-soft;
+    }
+    if task.subs != "" : Badge {
+        text: "Sous-tâches " + task.subs;
+        fg: #0e7490;
+        bg: #ecfeff;
+    }
+    if task.steps != "" : Badge { text: "Étapes " + task.steps; }
+    if task.files > 0 : Badge { text: "PJ " + task.files; }
+    if task.timer : Badge {
+        text: "Chrono";
+        fg: Theme.ok;
+        bg: #dcfce7;
+    }
+}
+
 export component TaskLine inherits Rectangle {
     in property <TaskRow> task;
     in property <bool> selected;
     in property <bool> compact;
     callback open();
     callback toggle();
-    height: compact ? 40px : 52px;
+    callback expand();
+    height: compact ? 42px : 56px;
     border-radius: 6px;
-    background: selected ? Theme.accent-soft : touch.has-hover ? #f9fafb : Theme.panel;
+    background: selected ? Theme.accent-soft : touch.has-hover ? #f9fafb : task.depth > 0 ? #fbfbfd : Theme.panel;
     touch := TouchArea {
         clicked => { root.open(); }
         mouse-cursor: pointer;
     }
     HorizontalLayout {
-        padding-left: 4px;
+        padding-left: 2px + root.task.depth * 22px;
         padding-right: 10px;
-        spacing: 8px;
+        spacing: 6px;
+        Rectangle {
+            width: 18px;
+            if root.task.has-children : Icon {
+                width: 14px;
+                height: 14px;
+                icon: root.task.expanded ? "M6 9l6 6l6-6" : "M9 6l6 6l-6 6";
+                tint: chevron.has-hover ? Theme.accent : Theme.text;
+            }
+            chevron := TouchArea {
+                enabled: root.task.has-children;
+                mouse-cursor: root.task.has-children ? MouseCursor.pointer : MouseCursor.default;
+                clicked => { root.expand(); }
+            }
+        }
         Rectangle {
             width: 4px;
             border-radius: 2px;
@@ -128,37 +251,43 @@ export component TaskLine inherits Rectangle {
         VerticalLayout {
             alignment: center;
             horizontal-stretch: 1;
-            spacing: 2px;
+            spacing: 3px;
             Text {
                 text: root.task.title;
                 overflow: elide;
-                font-size: 13px;
+                font-size: root.compact ? 12px : 13px;
                 color: root.task.done ? Theme.muted : Theme.text;
             }
-            if !root.compact && root.task.meta != "" : Text {
-                text: root.task.meta;
-                overflow: elide;
-                font-size: 11px;
-                color: Theme.muted;
+            if !root.compact : HorizontalLayout {
+                spacing: 6px;
+                if root.task.meta != "" : Text {
+                    text: root.task.meta;
+                    overflow: elide;
+                    font-size: 11px;
+                    color: Theme.muted;
+                    vertical-alignment: center;
+                    max-width: 260px;
+                }
+                TaskBadges { task: root.task; }
+                Rectangle { horizontal-stretch: 1; }
             }
         }
-        if root.task.timer : Text {
-            text: "chrono";
-            font-size: 11px;
-            color: Theme.ok;
-            vertical-alignment: center;
-        }
-        if root.task.files > 0 && !root.compact : Text {
-            text: root.task.files + " PJ";
-            font-size: 11px;
-            color: Theme.muted;
-            vertical-alignment: center;
-        }
-        if root.task.steps != "" : Text {
-            text: root.task.steps;
-            font-size: 11px;
-            color: Theme.muted;
-            vertical-alignment: center;
+        if root.compact : VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 4px;
+                if root.task.prio-label != "" : Badge {
+                    text: root.task.prio-label;
+                    fg: Theme.prio-color(root.task.priority).darker(0.2);
+                    bg: Theme.prio-color(root.task.priority).with-alpha(0.14);
+                }
+                if root.task.subs != "" : Badge {
+                    text: "Sous-t. " + root.task.subs;
+                    fg: #0e7490;
+                    bg: #ecfeff;
+                }
+                if root.task.files > 0 : Badge { text: "PJ " + root.task.files; }
+            }
         }
         if !root.compact : VerticalLayout {
             alignment: center;
@@ -175,9 +304,9 @@ export component TaskLine inherits Rectangle {
             }
         }
         Text {
-            width: 80px;
+            width: root.compact ? 70px : 84px;
             text: root.task.due;
-            font-size: 12px;
+            font-size: root.compact ? 11px : 12px;
             horizontal-alignment: right;
             vertical-alignment: center;
             color: root.task.overdue ? Theme.danger : Theme.muted;

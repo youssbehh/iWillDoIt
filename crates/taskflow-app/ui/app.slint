@@ -1,6 +1,6 @@
 import { LineEdit, ComboBox, CheckBox, Button, ListView, Palette } from "std-widgets.slint";
 import { Theme, Api, TaskRow, StepRow } from "types.slint";
-import { NavItem, LinkButton, TaskLine, Toast } from "widgets.slint";
+import { NavItem, LinkButton, TaskLine, Toast, Icon, Icons, Seg } from "widgets.slint";
 import { TaskListView, KanbanView, BoardView } from "views.slint";
 import { DetailPanel } from "detail.slint";
 import { DashboardPage, ClientsPage, ProjectsPage, SettingsPage } from "pages.slint";
@@ -44,62 +44,92 @@ export component MainWindow inherits Window {
 
     HorizontalLayout {
         Rectangle {
-            width: 210px;
+            width: Api.side-collapsed ? 60px : 214px;
             background: Theme.side;
+            animate width { duration: 120ms; }
             VerticalLayout {
-                padding: 12px;
+                padding: 10px;
                 spacing: 2px;
                 alignment: start;
                 HorizontalLayout {
-                    padding-bottom: 14px;
+                    padding-bottom: 12px;
                     padding-top: 4px;
+                    padding-left: 3px;
                     spacing: 8px;
-                    Image {
+                    if !Api.side-collapsed : Image {
                         source: @image-url("../assets/taskflow-256.png");
                         width: 26px;
                         height: 26px;
                     }
-                    Text {
+                    if !Api.side-collapsed : Text {
                         text: "TaskFlow";
                         color: #ffffff;
                         font-size: 17px;
                         font-weight: 700;
                         vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    Rectangle {
+                        width: 30px;
+                        height: 28px;
+                        border-radius: 6px;
+                        background: fold.has-hover ? Theme.side-hover : transparent;
+                        Icon {
+                            icon: Api.side-collapsed ? Icons.expand : Icons.collapse;
+                        }
+                        fold := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { Api.toggle-side(); }
+                        }
                     }
                 }
                 NavItem {
                     text: "Tableau de bord";
+                    icon: Icons.dashboard;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 0;
                     clicked => { Api.navigate(0); }
                 }
                 Rectangle { height: 10px; }
                 NavItem {
+                    text: "Toutes les tâches";
+                    icon: Icons.all;
+                    collapsed: Api.side-collapsed;
+                    active: Api.page == 1 && Api.view == 2;
+                    clicked => { Api.navigate(1); Api.set-view(2); }
+                }
+                NavItem {
                     text: "Aujourd'hui";
+                    icon: Icons.today;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 0;
                     clicked => { Api.navigate(1); Api.set-view(0); }
                 }
                 NavItem {
                     text: "À venir";
+                    icon: Icons.upcoming;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 1;
                     clicked => { Api.navigate(1); Api.set-view(1); }
                 }
                 NavItem {
-                    text: "Toutes les tâches";
-                    active: Api.page == 1 && Api.view == 2;
-                    clicked => { Api.navigate(1); Api.set-view(2); }
-                }
-                NavItem {
                     text: "Urgentes";
+                    icon: Icons.urgent;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 3;
                     clicked => { Api.navigate(1); Api.set-view(3); }
                 }
                 NavItem {
                     text: "Archivées";
+                    icon: Icons.archived;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 1 && Api.view == 4;
                     clicked => { Api.navigate(1); Api.set-view(4); }
                 }
                 NavItem {
                     text: "Corbeille";
+                    icon: Icons.trash;
+                    collapsed: Api.side-collapsed;
                     badge: Api.trash-count > 0 ? "" + Api.trash-count : "";
                     active: Api.page == 1 && Api.view == 5;
                     clicked => { Api.navigate(1); Api.set-view(5); }
@@ -107,22 +137,30 @@ export component MainWindow inherits Window {
                 Rectangle { height: 10px; }
                 NavItem {
                     text: "Clients";
+                    icon: Icons.clients;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 2;
                     clicked => { Api.navigate(2); }
                 }
                 NavItem {
                     text: "Projets";
+                    icon: Icons.projects;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 3;
                     clicked => { Api.navigate(3); }
                 }
                 NavItem {
                     text: "Paramètres";
+                    icon: Icons.settings;
+                    collapsed: Api.side-collapsed;
                     active: Api.page == 4;
                     clicked => { Api.navigate(4); }
                 }
                 Rectangle { height: 10px; }
                 NavItem {
-                    text: "Fenêtre flottante ↗";
+                    text: "Fenêtre flottante";
+                    icon: Icons.float;
+                    collapsed: Api.side-collapsed;
                     clicked => { Api.show-float(); }
                 }
             }
@@ -257,9 +295,9 @@ export component MainWindow inherits Window {
 export component FloatWindow inherits Window {
     title: "TaskFlow — flottant";
     icon: @image-url("../assets/taskflow-256.png");
-    preferred-width: 340px;
-    preferred-height: 480px;
-    min-width: 260px;
+    preferred-width: 400px;
+    preferred-height: 520px;
+    min-width: 340px;
     min-height: 220px;
     background: Theme.bg;
     default-font-size: 13px;
@@ -267,6 +305,7 @@ export component FloatWindow inherits Window {
     always-on-top: on-top;
     init => { Palette.color-scheme = ColorScheme.light; }
     in-out property <[TaskRow]> tasks;
+    in-out property <int> view: 0;
     in-out property <int> focus-id: -1;
     in-out property <string> focus-title;
     in-out property <string> focus-time;
@@ -282,6 +321,8 @@ export component FloatWindow inherits Window {
     callback focus-step(int);
     callback focus-done();
     callback open-main();
+    callback set-view(int);
+    callback expand(int);
 
     VerticalLayout {
         padding: 10px;
@@ -289,7 +330,7 @@ export component FloatWindow inherits Window {
         HorizontalLayout {
             spacing: 6px;
             Text {
-                text: root.focus-id >= 0 ? "Mode concentration" : "Aujourd'hui et urgent";
+                text: root.focus-id >= 0 ? "Mode concentration" : "TaskFlow";
                 font-weight: 700;
                 color: Theme.text;
                 vertical-alignment: center;
@@ -302,6 +343,18 @@ export component FloatWindow inherits Window {
             LinkButton {
                 text: "Ouvrir";
                 clicked => { root.open-main(); }
+            }
+        }
+        if root.focus-id < 0 : Rectangle {
+            background: #e5e7eb;
+            border-radius: 8px;
+            height: 34px;
+            HorizontalLayout {
+                padding: 3px;
+                Seg { text: "Aujourd'hui"; font-size: 11px; horizontal-stretch: 1; active: root.view == 0; clicked => { root.set-view(0); } }
+                Seg { text: "Urgentes"; font-size: 11px; horizontal-stretch: 1; active: root.view == 1; clicked => { root.set-view(1); } }
+                Seg { text: "Toutes"; font-size: 11px; horizontal-stretch: 1; active: root.view == 2; clicked => { root.set-view(2); } }
+                Seg { text: "À venir"; font-size: 11px; horizontal-stretch: 1; active: root.view == 3; clicked => { root.set-view(3); } }
             }
         }
         if root.focus-id < 0 : LineEdit {
@@ -324,6 +377,7 @@ export component FloatWindow inherits Window {
                         horizontal-stretch: 1;
                         open => { root.open(t.id); }
                         toggle => { root.toggle(t.id); }
+                        expand => { root.expand(t.id); }
                     }
                     LinkButton {
                         text: "◎";
@@ -334,7 +388,7 @@ export component FloatWindow inherits Window {
             }
         }
         if root.focus-id < 0 && root.tasks.length == 0 : Text {
-            text: "Rien pour aujourd'hui 🎉";
+            text: "Aucune tâche dans cette vue.";
             color: Theme.muted;
             horizontal-alignment: center;
         }

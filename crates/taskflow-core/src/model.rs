@@ -174,6 +174,8 @@ pub struct TaskSummary {
     pub created_at: String,
     pub updated_at: String,
     pub deleted_at: Option<String>,
+    pub subtasks_done: i64,
+    pub subtasks_total: i64,
 }
 
 impl TaskSummary {
@@ -454,6 +456,11 @@ pub struct BoardCard {
     pub h: f64,
     pub color: String,
     pub z: i64,
+    pub due_date: Option<String>,
+    pub attachment_count: i64,
+    pub subtasks_done: i64,
+    pub subtasks_total: i64,
+    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -481,4 +488,24 @@ pub struct Dashboard {
     pub by_status: Vec<(String, i64)>,
     pub top_urgent: Vec<TaskSummary>,
     pub due_soon: Vec<TaskSummary>,
+}
+
+/// Élément dessiné sur un tableau blanc. `points` : suite « x,y » séparée par des espaces
+/// (trait libre) ; `x1,y1,x2,y2` : boîte ou extrémités (formes, flèches, texte).
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+#[serde(default)]
+pub struct BoardItem {
+    pub id: i64,
+    pub board_id: i64,
+    pub kind: String,
+    pub points: String,
+    pub x1: f64,
+    pub y1: f64,
+    pub x2: f64,
+    pub y2: f64,
+    pub color: String,
+    pub width: f64,
+    pub text: String,
+    pub from_task: Option<i64>,
+    pub to_task: Option<i64>,
 }

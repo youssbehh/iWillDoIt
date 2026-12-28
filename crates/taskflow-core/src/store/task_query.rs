@@ -16,7 +16,9 @@ const SUMMARY_SELECT: &str = "SELECT t.id, t.uid, t.parent_id, t.title, t.priori
     (SELECT count(*) FROM steps st WHERE st.task_id = t.id AND st.done = 1),
     (SELECT count(*) FROM steps st WHERE st.task_id = t.id),
     (SELECT count(*) FROM attachments a WHERE a.task_id = t.id),
-    t.kanban_pos, t.timer_started_at IS NOT NULL, t.time_spent_secs, t.created_at, t.updated_at, t.deleted_at
+    t.kanban_pos, t.timer_started_at IS NOT NULL, t.time_spent_secs, t.created_at, t.updated_at, t.deleted_at,
+    (SELECT count(*) FROM tasks c JOIN statuses cs ON cs.id = c.status_id WHERE c.parent_id = t.id AND c.deleted_at IS NULL AND cs.is_done = 1),
+    (SELECT count(*) FROM tasks c WHERE c.parent_id = t.id AND c.deleted_at IS NULL)
   FROM tasks t
   JOIN statuses s ON s.id = t.status_id
   LEFT JOIN projects p ON p.id = t.project_id";
@@ -57,6 +59,8 @@ pub(crate) fn summary_row(r: &Row, today: &str) -> rusqlite::Result<TaskSummary>
         created_at: r.get(23)?,
         updated_at: r.get(24)?,
         deleted_at: r.get(25)?,
+        subtasks_done: r.get(26)?,
+        subtasks_total: r.get(27)?,
     })
 }
 

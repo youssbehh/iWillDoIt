@@ -7,7 +7,7 @@ use rusqlite::Connection;
 
 use crate::error::{Error, Result};
 
-const MIGRATIONS: &[&str] = &[include_str!("sql/001_init.sql")];
+const MIGRATIONS: &[&str] = &[include_str!("sql/001_init.sql"), include_str!("sql/002_board_items.sql")];
 
 pub fn schema_version() -> i64 {
     MIGRATIONS.len() as i64

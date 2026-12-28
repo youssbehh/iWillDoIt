@@ -23,6 +23,16 @@ pub fn after_change(app: &App) {
     refresh::all(app);
 }
 
+pub fn toggle_expand(app: &App, id: i64) {
+    {
+        let mut st = app.st.borrow_mut();
+        if !st.expanded.remove(&id) {
+            st.expanded.insert(id);
+        }
+    }
+    refresh::all(app);
+}
+
 pub fn toggle_done(app: &App, id: i64) {
     let mut store = app.store();
     let Some(t) = store.task_summary(id).report(app) else { return };
@@ -411,6 +421,28 @@ pub fn wire(ui: &MainWindow) {
         if app.store().template_from_task(id, &title).report(app).is_some() {
             app.toast(format!("Modèle « {title} » enregistré (Paramètres → Modèles)."));
         }
+    });
+    on!(api, on_toggle_expand, |app, id| { toggle_expand(app, id as i64) });
+    on!(api, on_toggle_side, |app| {
+        let ui = app.ui();
+        let api = ui.global::<Api>();
+        let collapsed = !api.get_side_collapsed();
+        api.set_side_collapsed(collapsed);
+        app.store().set_setting_bool("ui.side_collapsed", collapsed).ok();
+    });
+    on!(api, on_add_to_board, |app| {
+        let Some(id) = app.selected() else { return };
+        let Some(b) = refresh::current_board(app) else { return };
+        let cards = app.store().board_cards(b).unwrap_or_default();
+        if cards.iter().any(|c| c.task_id == id) {
+            app.toast("Cette tâche est déjà sur le tableau blanc.");
+            return;
+        }
+        let (x, y) = crate::board_render::free_slot(&cards);
+        if app.store().add_card(b, id, x, y).report(app).is_some() {
+            app.toast("Tâche ajoutée au tableau blanc.");
+        }
+        refresh::board(app);
     });
     on!(api, on_focus_task, |app| {
         let Some(id) = app.selected() else { return };

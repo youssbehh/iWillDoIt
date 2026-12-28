@@ -35,6 +35,9 @@ pub struct UiState {
     pub data_version: i64,
     pub confirm: Option<(String, Instant)>,
     pub toast_at: Option<Instant>,
+    pub expanded: std::collections::HashSet<i64>,
+    pub link_start: Option<i64>,
+    pub float_view: i32,
 }
 
 pub struct App {

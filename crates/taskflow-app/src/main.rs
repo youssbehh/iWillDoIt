@@ -1,8 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod board_render;
 mod convert;
 mod float;
+mod handlers_board;
 mod handlers_pages;
 mod handlers_tasks;
 mod platform;
@@ -56,10 +58,13 @@ fn main() {
         app.st.borrow_mut().mode = st_mode;
         ui.global::<Api>().set_mode(st_mode);
         float_win.set_on_top(app.store().setting_bool("float.on_top", true));
+        ui.global::<Api>().set_side_collapsed(app.store().setting_bool("ui.side_collapsed", false));
+        app.st.borrow_mut().float_view = app.store().setting_i64("float.view", 0) as i32;
     }
 
     handlers_tasks::wire(&ui);
     handlers_pages::wire(&ui);
+    handlers_board::wire(&ui);
     float::wire(&float_win);
     system::enable_file_drop(&ui);
     refresh::all(&app);

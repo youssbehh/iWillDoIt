@@ -63,7 +63,11 @@ impl Store {
             "SELECT c.board_id, c.task_id, t.title, t.priority, s.name, s.is_done,
                 (SELECT count(*) FROM steps x WHERE x.task_id = t.id AND x.done = 1),
                 (SELECT count(*) FROM steps x WHERE x.task_id = t.id),
-                c.x, c.y, c.w, c.h, c.color, c.z
+                c.x, c.y, c.w, c.h, c.color, c.z, t.due_date,
+                (SELECT count(*) FROM attachments a WHERE a.task_id = t.id),
+                (SELECT count(*) FROM tasks k JOIN statuses ks ON ks.id = k.status_id WHERE k.parent_id = t.id AND k.deleted_at IS NULL AND ks.is_done = 1),
+                (SELECT count(*) FROM tasks k WHERE k.parent_id = t.id AND k.deleted_at IS NULL),
+                (SELECT group_concat(g.name, char(31)) FROM task_tags tt JOIN tags g ON g.id = tt.tag_id WHERE tt.task_id = t.id)
              FROM board_cards c JOIN tasks t ON t.id = c.task_id JOIN statuses s ON s.id = t.status_id
              WHERE c.board_id = ?1 AND t.deleted_at IS NULL ORDER BY c.z, t.id",
         )?;
@@ -83,6 +87,14 @@ impl Store {
                 h: r.get(11)?,
                 color: r.get(12)?,
                 z: r.get(13)?,
+                due_date: r.get(14)?,
+                attachment_count: r.get(15)?,
+                subtasks_done: r.get(16)?,
+                subtasks_total: r.get(17)?,
+                tags: r
+                    .get::<_, Option<String>>(18)?
+                    .map(|s| s.split('\u{1f}').map(str::to_string).collect())
+                    .unwrap_or_default(),
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)

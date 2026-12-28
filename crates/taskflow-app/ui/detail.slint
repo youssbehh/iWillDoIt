@@ -234,6 +234,7 @@ export component DetailPanel inherits Rectangle {
                         compact: true;
                         open => { Api.select-task(t.id); }
                         toggle => { Api.toggle-done(t.id); }
+                        expand => { Api.toggle-expand(t.id); }
                     }
                     LineEdit {
                         placeholder-text: "Nouvelle sous-tâche puis Entrée";
@@ -417,6 +418,10 @@ export component DetailPanel inherits Rectangle {
                         Button {
                             text: "Modèle";
                             clicked => { Api.save-template(); }
+                        }
+                        Button {
+                            text: "Au tableau";
+                            clicked => { Api.add-to-board(); }
                         }
                     }
                 }
