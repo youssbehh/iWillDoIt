@@ -13,6 +13,13 @@ use crate::Api;
 
 pub const CHANGELOG: &str = include_str!("../../../CHANGELOG.md");
 
+/// Dépôt GitHub officiel, utilisé tant qu'aucun autre n'est indiqué dans les paramètres.
+pub const DEFAULT_REPO: &str = "youssbehh/iWillDoIt";
+
+pub fn repo(app: &App) -> String {
+    app.store().setting_or("update.repo", DEFAULT_REPO).trim().to_string()
+}
+
 #[derive(Debug, Clone)]
 pub struct Release {
     pub version: String,
@@ -158,7 +165,7 @@ fn find_file(dir: &std::path::Path, name: &str) -> Option<PathBuf> {
 
 /// Lance la vérification en arrière-plan puis met l'interface à jour.
 pub fn check(app: &App, silent: bool) {
-    let repo = app.store().setting_or("update.repo", "").trim().to_string();
+    let repo = repo(app);
     let ui = app.ui();
     let api = ui.global::<Api>();
     if repo.is_empty() {
@@ -226,8 +233,8 @@ mod tests {
 
     #[test]
     fn repo_names_are_checked() {
-        assert!(valid_repo("youssef/taskflow"));
-        assert!(!valid_repo("youssef"));
+        assert!(valid_repo("owner/project"));
+        assert!(!valid_repo("owner"));
         assert!(!valid_repo("a/b/c"));
         assert!(!valid_repo("a/b;rm"));
     }

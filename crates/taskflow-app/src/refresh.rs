@@ -359,7 +359,7 @@ pub fn settings(app: &App) {
     api.set_templates(model(templates.iter().map(|t| Chip { id: t.id as i32, name: t.name.clone().into() }).collect()));
     api.set_mcp_command(mcp_command().into());
     api.set_app_version(taskflow_core::APP_VERSION.into());
-    api.set_update_repo(app.store().setting_or("update.repo", "").into());
+    api.set_update_repo(crate::updater::repo(app).into());
     api.set_update_auto(app.store().setting_bool("update.auto", false));
     api.set_changelog(
         crate::updater::CHANGELOG
