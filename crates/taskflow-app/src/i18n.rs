@@ -117,7 +117,7 @@ mod tests {
     #[test]
     fn every_slint_string_has_a_translation() {
         let (exact, _) = catalog();
-        for f in ["app", "widgets", "views", "detail", "pages", "types"] {
+        for f in ["app", "widgets", "views", "detail", "pages", "settings", "types"] {
             let src = std::fs::read_to_string(format!("{}/ui/{f}.slint", env!("CARGO_MANIFEST_DIR"))).unwrap();
             for piece in src.split("@tr(\"").skip(1) {
                 let id = piece.split("\")").next().unwrap();

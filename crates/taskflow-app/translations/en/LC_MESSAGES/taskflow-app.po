@@ -777,3 +777,45 @@ msgstr "Tomorrow"
 
 msgid "Hier"
 msgstr "Yesterday"
+
+msgid "Apparence"
+msgstr "Appearance"
+
+msgid "Accès des assistants IA (serveur MCP local, sans réseau)"
+msgstr "AI assistant access (local MCP server, no network)"
+
+msgid "Autoriser les assistants IA à accéder à iWillDoIt"
+msgstr "Allow AI assistants to access iWillDoIt"
+
+msgid "Autoriser la mise à la corbeille par un assistant (avec confirmation)"
+msgstr "Allow an assistant to move tasks to the trash (with confirmation)"
+
+msgid "Connecter un assistant"
+msgstr "Connect an assistant"
+
+msgid "Ces réglages valent pour tous les assistants. « Configurer » écrit iWillDoIt dans le fichier de l'assistant (une copie .bak est gardée), puis redémarrez l'assistant. ChatGPT n'accepte que des serveurs MCP en ligne (HTTPS) : passez par Codex."
+msgstr "These settings apply to every assistant. “Set up” writes iWillDoIt into the assistant's file (a .bak copy is kept); then restart the assistant. ChatGPT only accepts online MCP servers (HTTPS): use Codex instead."
+
+msgid "Commande à lancer une fois dans un terminal :"
+msgstr "Command to run once in a terminal:"
+
+msgid "Dernières actions des assistants IA"
+msgstr "Latest AI assistant actions"
+
+msgid "Général"
+msgstr "General"
+
+msgid "Assistants IA"
+msgstr "AI assistants"
+
+msgid "Tâches"
+msgstr "Tasks"
+
+msgid "Sauvegardes"
+msgstr "Backups"
+
+msgid "Mises à jour"
+msgstr "Updates"
+
+msgid "Aucun assistant IA ne s'est encore connecté."
+msgstr "No AI assistant has connected yet."

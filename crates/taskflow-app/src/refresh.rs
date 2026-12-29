@@ -329,7 +329,7 @@ pub fn settings(app: &App) {
         match (&mcp.last_seen, &mcp.client_name) {
             (Some(at), Some(name)) => tr(&format!("Dernière connexion : {name}, {}", time::display_ts(at))),
             (Some(at), None) => tr(&format!("Dernière connexion : {}", time::display_ts(at))),
-            _ => tr("Claude Code ne s'est pas encore connecté."),
+            _ => tr("Aucun assistant IA ne s'est encore connecté."),
         }
         .into(),
     );

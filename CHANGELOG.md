@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.2.1 — 29/12/2026
+
+- Paramètres rangés en onglets : Général, Assistants IA, Tâches, Sauvegardes, Mises à jour.
+- Assistants IA : Claude Code et les autres assistants sont réunis au même endroit, avec
+  un seul jeu de réglages d'accès pour tous.
+
 ## 0.2.0 — 28/12/2026
 
 - Nouveau nom : **iWillDoIt** (anciennement TaskFlow). Les données, les sauvegardes et le
