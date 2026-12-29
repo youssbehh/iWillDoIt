@@ -1,6 +1,7 @@
 # Publie une version quand une étiquette « vX.Y.Z » est poussée :
 #   git tag v0.2.0 && git push origin v0.2.0
-# L'archive « iWillDoIt-X.Y.Z-windows.zip » est celle que l'application télécharge.
+# « iWillDoIt.exe » se télécharge et se lance seul ; « iwilldoit-mcp.exe » sert aux assistants IA.
+# L'archive « iWillDoIt-X.Y.Z-windows.zip » est celle que l'application télécharge pour se mettre à jour.
 name: release
 
 on:
@@ -29,9 +30,13 @@ jobs:
           Copy-Item docs/*.md dist/iWillDoIt/docs/
           Copy-Item CHANGELOG.md dist/iWillDoIt/
           Compress-Archive -Path dist/iWillDoIt/* -DestinationPath "dist/iWillDoIt-$v-windows.zip"
+          Copy-Item target/release/iWillDoIt.exe, target/release/iwilldoit-mcp.exe dist/
           $notes = (Get-Content CHANGELOG.md -Raw) -split "(?m)^## " | Where-Object { $_ -like "$v*" } | Select-Object -First 1
           Set-Content -Path dist/notes.md -Value ($notes -replace "^[^\n]*\n", "") -Encoding utf8
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/iWillDoIt-*-windows.zip
+          files: |
+            dist/iWillDoIt.exe
+            dist/iwilldoit-mcp.exe
+            dist/iWillDoIt-*-windows.zip
           body_path: dist/notes.md

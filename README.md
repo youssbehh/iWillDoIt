@@ -19,10 +19,13 @@ local : aucun compte, aucun cloud, vos données restent sur votre ordinateur.
 
 ## Installer
 
-Téléchargez `iWillDoIt-<version>-windows.zip` dans les
-[Releases](https://github.com/youssbehh/iWillDoIt/releases), décompressez-le et lancez
-`iWillDoIt.exe`. Les versions suivantes s'installent depuis
-**Paramètres → Mises à jour et nouveautés**.
+Téléchargez **`iWillDoIt.exe`** dans la dernière
+[version publiée](https://github.com/youssbehh/iWillDoIt/releases/latest) et lancez-le :
+aucune installation n'est nécessaire. Rangez-le dans un dossier à vous (par exemple
+`Documents\iWillDoIt`) avant de le lancer, puis épinglez-le ou créez un raccourci.
+
+Pour brancher un assistant IA, posez aussi **`iwilldoit-mcp.exe`** dans le même dossier.
+Les versions suivantes s'installent depuis **Paramètres → Mises à jour et nouveautés**.
 
 ## Documentation
 
