@@ -1,0 +1,27 @@
+# Teste et compile chaque poussée sur main, sans rien publier : les exécutables
+# restent 7 jours dans l'onglet Actions (artefact « iWillDoIt-build ») pour être
+# essayés avant de poser l'étiquette de version.
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tests
+        run: cargo test --release --workspace
+      - name: Build
+        run: cargo build --release -p taskflow-app -p taskflow-mcp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iWillDoIt-build
+          path: |
+            target/release/iWillDoIt.exe
+            target/release/iwilldoit-mcp.exe
+          retention-days: 7

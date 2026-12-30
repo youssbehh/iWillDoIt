@@ -66,6 +66,13 @@ export component DetailPanel inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     Text {
+                        text: "#" + Api.detail.id;
+                        color: Theme.text;
+                        font-size: 12px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    Text {
                         text: Api.detail.deleted ? @tr("Dans la corbeille") : @tr("Créée le ") + Api.detail.created;
                         color: Api.detail.deleted ? Theme.danger : Theme.muted;
                         font-size: 11px;
@@ -110,7 +117,9 @@ export component DetailPanel inherits Rectangle {
                     spacing: 8px;
                     Field {
                         label: @tr("Échéance");
+                        horizontal-stretch: 1;
                         due-edit := LineEdit {
+                            min-width: 120px;
                             text: Api.detail.due;
                             placeholder-text: @tr("JJ/MM/AAAA, demain, +3");
                             accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
@@ -118,8 +127,10 @@ export component DetailPanel inherits Rectangle {
                     }
                     Field {
                         label: @tr("Heure");
-                        width: 90px;
+                        width: 96px;
                         time-edit := LineEdit {
+                            min-width: 0px;
+                            width: 96px;
                             text: Api.detail.start-time;
                             placeholder-text: @tr("HH:MM");
                             accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }

@@ -81,12 +81,7 @@ fn main() {
     let tray = system::create_tray();
     system::register_hotkeys(&app);
     let _timers = system::start_timers();
-    let update_timer = slint::Timer::default();
-    if app.store().setting_bool("update.auto", false) {
-        update_timer.start(slint::TimerMode::SingleShot, std::time::Duration::from_secs(15), || {
-            app::with_app(|app| updater::check(app, true));
-        });
-    }
+    let _update_timers = updater::start_auto_check();
     if args.iter().any(|a| a == "--updated") {
         app.toast(format!("iWillDoIt est à jour : version {}.", taskflow_core::APP_VERSION));
     }

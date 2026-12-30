@@ -118,7 +118,15 @@ impl App {
     pub fn selected(&self) -> Option<i64> {
         self.st.borrow().selected
     }
+
+    /// Projet donné aux tâches créées sans filtre de projet ; aucun s'il a été supprimé ou archivé.
+    pub fn default_project(&self) -> Option<i64> {
+        let id = self.store().setting_or(DEFAULT_PROJECT_KEY, "").trim().parse::<i64>().ok()?;
+        self.st.borrow().project_ids.contains(&id).then_some(id)
+    }
 }
+
+pub const DEFAULT_PROJECT_KEY: &str = "tasks.default_project";
 
 /// Rend un résultat : en cas d'erreur, l'affiche dans le bandeau.
 pub trait Report<T> {

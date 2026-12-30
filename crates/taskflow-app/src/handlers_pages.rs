@@ -159,6 +159,12 @@ pub fn wire(ui: &MainWindow) {
         crate::system::register_hotkeys(app);
     });
     on!(api, on_show_float, |app| { crate::float::show(app) });
+    on!(api, on_default_project_changed, |app, idx| {
+        let id = if idx <= 0 { None } else { app.st.borrow().project_ids.get(idx as usize - 1).copied() };
+        let value = id.map(|i| i.to_string()).unwrap_or_default();
+        app.store().set_setting(crate::app::DEFAULT_PROJECT_KEY, &value).report(app);
+        refresh::lookups(app);
+    });
     on!(api, on_ai_configure, |app, i| {
         let Some(c) = crate::mcp_clients::CLIENTS.get(i.max(0) as usize) else { return };
         match crate::mcp_clients::configure(c) {
@@ -175,12 +181,6 @@ pub fn wire(ui: &MainWindow) {
     });
     on!(api, on_update_check, |app| { crate::updater::check(app, false) });
     on!(api, on_update_install, |app| { crate::updater::install(app) });
-    on!(api, on_update_repo_changed, |app, repo| {
-        let repo = repo.trim().trim_start_matches("https://github.com/").trim_end_matches('/').trim_end_matches(".git").to_string();
-        app.store().set_setting("update.repo", &repo).report(app);
-        app.toast("Dépôt enregistré.");
-        refresh::settings(app);
-    });
     on!(api, on_update_auto_changed, |app, on| {
         app.store().set_setting_bool("update.auto", on).report(app);
     });

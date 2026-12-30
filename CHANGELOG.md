@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.2.2 — 30/12/2026
+
+- Numéro de chaque tâche visible dans la liste, le Kanban, la fenêtre flottante et la fiche
+  (« #26 »), pour suivre ce dont parle un assistant IA.
+- Projet par défaut pour les nouvelles tâches : Paramètres → Tâches.
+- Fiche d'une tâche : le champ Heure ne déborde plus à droite.
+- Mises à jour : vérification automatique active par défaut, au démarrage puis toutes les
+  3 heures. Une nouvelle version s'annonce d'elle-même (bandeau en haut de la fenêtre et
+  notification Windows), sans redémarrer l'application. Le réglage du dépôt GitHub disparaît.
+
 ## 0.2.1 — 29/12/2026
 
 - Paramètres rangés en onglets : Général, Assistants IA, Tâches, Sauvegardes, Mises à jour.

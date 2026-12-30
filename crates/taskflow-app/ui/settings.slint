@@ -207,6 +207,21 @@ component AiTab inherits VerticalLayout {
 component TasksTab inherits VerticalLayout {
     spacing: 14px;
     Block {
+        title: @tr("Nouvelles tâches");
+        HorizontalLayout {
+            spacing: 8px;
+            Label { text: @tr("Projet par défaut"); }
+            ComboBox {
+                width: 220px;
+                model: Api.project-choices;
+                current-index: Api.default-project-index;
+                selected => { Api.default-project-changed(self.current-index); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        Hint { text: @tr("Une tâche ajoutée sans filtre de projet, ou depuis la fenêtre flottante, va dans ce projet."); }
+    }
+    Block {
         title: @tr("Statuts");
         for s in Api.statuses : HorizontalLayout {
             spacing: 8px;
@@ -311,24 +326,14 @@ component UpdatesTab inherits VerticalLayout {
         title: @tr("Mises à jour et nouveautés");
         Label { text: @tr("Version installée : ") + Api.app-version; }
         HorizontalLayout {
-            spacing: 8px;
-            Label { text: @tr("Dépôt GitHub"); }
-            repo-edit := LineEdit {
-                text: Api.update-repo;
-                placeholder-text: @tr("propriétaire/projet");
-                accepted => { Api.update-repo-changed(self.text); }
-            }
-            Button {
-                text: @tr("Enregistrer");
-                clicked => { Api.update-repo-changed(repo-edit.text); }
-            }
+            alignment: start;
             Button {
                 text: @tr("Vérifier maintenant");
                 clicked => { Api.update-check(); }
             }
         }
         Switch {
-            text: @tr("Vérifier au démarrage (seul accès à Internet de l'application)");
+            text: @tr("Vérifier automatiquement, au démarrage puis toutes les 3 heures (seul accès à Internet de l'application)");
             checked: Api.update-auto;
             toggled => { Api.update-auto-changed(self.checked); }
         }

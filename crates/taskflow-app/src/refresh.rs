@@ -73,7 +73,10 @@ pub fn lookups(app: &App) {
     let projects = store.list_projects(false).report(app).unwrap_or_default();
     let clients = store.list_clients(None).report(app).unwrap_or_default();
     let trash = store.count_tasks(&TaskQuery { view: View::Trash, include_done: true, ..Default::default() }).unwrap_or(0);
+    let default_project = store.setting_or(crate::app::DEFAULT_PROJECT_KEY, "").trim().parse::<i64>().ok();
     drop(store);
+    let default_index = default_project.and_then(|id| projects.iter().position(|p| p.id == id)).map(|i| i + 1).unwrap_or(0);
+    api.set_default_project_index(default_index as i32);
     api.set_status_names(strings(statuses.iter().map(|s| s.name.clone())));
     api.set_statuses(model(statuses.iter().map(|s| Chip { id: s.id as i32, name: s.name.clone().into() }).collect()));
     api.set_project_names(strings(std::iter::once(tr("Tous les projets")).chain(projects.iter().map(|p| p.name.clone()))));
@@ -359,8 +362,7 @@ pub fn settings(app: &App) {
     api.set_templates(model(templates.iter().map(|t| Chip { id: t.id as i32, name: t.name.clone().into() }).collect()));
     api.set_mcp_command(mcp_command().into());
     api.set_app_version(taskflow_core::APP_VERSION.into());
-    api.set_update_repo(crate::updater::repo(app).into());
-    api.set_update_auto(app.store().setting_bool("update.auto", false));
+    api.set_update_auto(crate::updater::auto_enabled(app));
     api.set_changelog(
         crate::updater::CHANGELOG
             .trim_start_matches("# Journal des versions")

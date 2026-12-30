@@ -819,3 +819,30 @@ msgstr "Updates"
 
 msgid "Aucun assistant IA ne s'est encore connecté."
 msgstr "No AI assistant has connected yet."
+
+msgid "Nouvelles tâches"
+msgstr "New tasks"
+
+msgid "Projet par défaut"
+msgstr "Default project"
+
+msgid "Une tâche ajoutée sans filtre de projet, ou depuis la fenêtre flottante, va dans ce projet."
+msgstr "A task added with no project filter, or from the floating window, goes into this project."
+
+msgid "Vérifier automatiquement, au démarrage puis toutes les 3 heures (seul accès à Internet de l'application)"
+msgstr "Check automatically, at startup and then every 3 hours (the app's only Internet access)"
+
+msgid "Nouvelle version disponible : "
+msgstr "New version available: "
+
+msgid "Voir les nouveautés"
+msgstr "See what's new"
+
+msgid "Plus tard"
+msgstr "Later"
+
+msgid "La version {} est prête : ouvrez iWillDoIt pour l'installer."
+msgstr "Version {} is ready: open iWillDoIt to install it."
+
+msgid "iWillDoIt — mise à jour disponible"
+msgstr "iWillDoIt — update available"

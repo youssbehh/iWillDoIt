@@ -146,13 +146,14 @@ pub fn wire(ui: &MainWindow) {
         if title.is_empty() {
             return;
         }
-        let mut store = app.store();
-        let Some(id) = store.quick_add(&title).report(app) else { return };
-        store.apply_default_reminders(id).ok();
         let (pf, cf) = {
             let st = app.st.borrow();
             (st.project_filter, st.client_filter)
         };
+        let pf = pf.or_else(|| app.default_project());
+        let mut store = app.store();
+        let Some(id) = store.quick_add(&title).report(app) else { return };
+        store.apply_default_reminders(id).ok();
         if pf.is_some() || cf.is_some() {
             let p = TaskPatch { project_id: pf.map(Some), client_ids: cf.map(|c| vec![c]), ..Default::default() };
             store.update_task(id, &p).ok();

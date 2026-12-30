@@ -231,6 +231,7 @@ export global Api {
     in-out property <bool> mcp-log-reads;
     in-out property <string> mcp-command;
     in-out property <int> settings-tab;
+    in-out property <int> default-project-index;
     in-out property <string> mcp-last-seen;
     in-out property <[LineRow]> ai-history;
     in-out property <bool> autostart;
@@ -252,10 +253,11 @@ export global Api {
     in-out property <int> lang-index;
     in-out property <[AiClient]> ai-clients;
     in-out property <string> app-version;
-    in-out property <string> update-repo;
     in-out property <bool> update-auto;
     in-out property <string> update-status;
     in-out property <bool> update-available;
+    in-out property <string> update-version;
+    in-out property <bool> update-dismissed;
     in-out property <string> update-notes;
     in-out property <string> changelog;
     in-out property <[TaskRow]> recent-tasks;
@@ -337,6 +339,7 @@ export global Api {
     callback import-task();
     callback empty-trash();
     callback status-add(string);
+    callback default-project-changed(int);
     callback status-rename(int, string);
     callback status-delete(int);
     callback template-use(int);
@@ -349,7 +352,6 @@ export global Api {
     callback ai-copy(int);
     callback update-check();
     callback update-install();
-    callback update-repo-changed(string);
     callback update-auto-changed(bool);
     callback add-to-board();
     callback board-select(int);

@@ -1,6 +1,6 @@
 //! Mises à jour depuis les « releases » GitHub du projet. Seul échange réseau de
-//! l'application : une requête vers api.github.com, à la demande ou au démarrage
-//! si l'option est active. Le téléchargement et le remplacement des exécutables
+//! l'application : une requête vers api.github.com, à la demande, ou au démarrage
+//! puis toutes les 3 heures tant que l'option (active par défaut) n'est pas coupée. Le téléchargement et le remplacement des exécutables
 //! passent par PowerShell (aucune bibliothèque réseau embarquée).
 
 use std::path::PathBuf;
@@ -13,11 +13,32 @@ use crate::Api;
 
 pub const CHANGELOG: &str = include_str!("../../../CHANGELOG.md");
 
-/// Dépôt GitHub officiel, utilisé tant qu'aucun autre n'est indiqué dans les paramètres.
-pub const DEFAULT_REPO: &str = "youssbehh/iWillDoIt";
+/// Dépôt GitHub officiel des versions publiées.
+pub const REPO: &str = "youssbehh/iWillDoIt";
 
-pub fn repo(app: &App) -> String {
-    app.store().setting_or("update.repo", DEFAULT_REPO).trim().to_string()
+/// Délai entre deux vérifications automatiques pendant que l'application reste ouverte.
+pub const CHECK_EVERY: std::time::Duration = std::time::Duration::from_secs(3 * 60 * 60);
+
+/// Vérification automatique : active tant que la personne ne l'a pas coupée.
+pub fn auto_enabled(app: &App) -> bool {
+    app.store().setting_bool("update.auto", true)
+}
+
+/// Démarre la vérification automatique : 15 secondes après le lancement, puis toutes les 3 heures.
+pub fn start_auto_check() -> [slint::Timer; 2] {
+    let first = slint::Timer::default();
+    first.start(slint::TimerMode::SingleShot, std::time::Duration::from_secs(15), auto_check);
+    let every = slint::Timer::default();
+    every.start(slint::TimerMode::Repeated, CHECK_EVERY, auto_check);
+    [first, every]
+}
+
+fn auto_check() {
+    with_app(|app| {
+        if auto_enabled(app) {
+            check(app, true);
+        }
+    });
 }
 
 #[derive(Debug, Clone)]
@@ -165,29 +186,30 @@ fn find_file(dir: &std::path::Path, name: &str) -> Option<PathBuf> {
 
 /// Lance la vérification en arrière-plan puis met l'interface à jour.
 pub fn check(app: &App, silent: bool) {
-    let repo = repo(app);
     let ui = app.ui();
     let api = ui.global::<Api>();
-    if repo.is_empty() {
-        if !silent {
-            api.set_update_status(crate::i18n::tr("Indiquez d'abord le dépôt GitHub (propriétaire/projet).").into());
-        }
-        return;
+    if !silent {
+        api.set_update_status(crate::i18n::tr("Recherche d'une mise à jour…").into());
     }
-    api.set_update_status(crate::i18n::tr("Recherche d'une mise à jour…").into());
     std::thread::spawn(move || {
-        let result = fetch_latest(&repo);
+        let result = fetch_latest(REPO);
         let _ = slint::invoke_from_event_loop(move || {
             with_app(|app| {
                 let ui = app.ui();
                 let api = ui.global::<Api>();
                 match result {
                     Ok(rel) if is_newer(&rel.version, APP_VERSION) => {
+                        let already_known = app.update.borrow().as_ref().is_some_and(|r| r.version == rel.version);
                         api.set_update_status(crate::i18n::tr(&format!("Nouvelle version {} disponible.", rel.version)).into());
-                        api.set_update_notes(rel.notes.clone().into());
+                        api.set_update_notes(rel.notes.trim().to_string().into());
+                        api.set_update_version(rel.version.clone().into());
                         api.set_update_available(true);
-                        if silent {
-                            app.toast(format!("iWillDoIt {} est disponible : Paramètres → Mises à jour.", rel.version));
+                        if !already_known {
+                            api.set_update_dismissed(false);
+                            if silent {
+                                let body = crate::i18n::tr(&format!("La version {} est prête : ouvrez iWillDoIt pour l'installer.", rel.version));
+                                crate::platform::notify::show(&crate::i18n::tr("iWillDoIt — mise à jour disponible"), &body);
+                            }
                         }
                         *app.update.borrow_mut() = Some(rel);
                     }
@@ -195,6 +217,7 @@ pub fn check(app: &App, silent: bool) {
                         api.set_update_status(crate::i18n::tr(&format!("Vous avez la dernière version ({}).", rel.version.trim_start_matches('v'))).into());
                         api.set_update_available(false);
                     }
+                    Err(e) if silent => eprintln!("vérification des mises à jour impossible : {e}"),
                     Err(e) => api.set_update_status(crate::i18n::tr(&format!("Vérification impossible : {e}")).into()),
                 }
             })

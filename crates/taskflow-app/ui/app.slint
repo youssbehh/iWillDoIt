@@ -190,6 +190,46 @@ export component MainWindow inherits Window {
                     edited(t) => { Api.search-changed(t); }
                 }
             }
+            if Api.update-available && !Api.update-dismissed : Rectangle {
+                background: Theme.accent-soft;
+                border-radius: 8px;
+                HorizontalLayout {
+                    padding: 8px;
+                    padding-left: 14px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("Nouvelle version disponible : ") + Api.update-version;
+                        color: Theme.text;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        LinkButton {
+                            text: @tr("Voir les nouveautés");
+                            clicked => {
+                                Api.settings-tab = 4;
+                                Api.navigate(4);
+                            }
+                        }
+                    }
+                    Button {
+                        text: @tr("Installer et redémarrer");
+                        primary: true;
+                        clicked => { Api.update-install(); }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        LinkButton {
+                            text: @tr("Plus tard");
+                            fg: Theme.muted;
+                            clicked => { Api.update-dismissed = true; }
+                        }
+                    }
+                }
+            }
             if Api.page == 1 : HorizontalLayout {
                 spacing: 8px;
                 Text {

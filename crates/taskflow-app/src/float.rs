@@ -90,10 +90,11 @@ pub fn wire(f: &FloatWindow) {
             if title.is_empty() {
                 return;
             }
+            let project = app.default_project();
             let mut store = app.store();
             if let Some(id) = store.quick_add(&title).report(app) {
                 let today = time::today_str();
-                let p = taskflow_core::TaskPatch { due_date: Some(Some(today)), ..Default::default() };
+                let p = taskflow_core::TaskPatch { due_date: Some(Some(today)), project_id: project.map(Some), ..Default::default() };
                 store.update_task(id, &p).ok();
                 store.apply_default_reminders(id).ok();
             }

@@ -54,6 +54,11 @@ component KanbanCard inherits Rectangle {
         HorizontalLayout {
             spacing: 6px;
             Text {
+                text: "#" + root.task.id;
+                font-size: 11px;
+                color: Theme.muted;
+            }
+            Text {
                 text: root.task.meta;
                 font-size: 11px;
                 color: Theme.muted;
