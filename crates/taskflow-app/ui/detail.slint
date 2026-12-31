@@ -130,7 +130,6 @@ export component DetailPanel inherits Rectangle {
                         width: 96px;
                         time-edit := LineEdit {
                             min-width: 0px;
-                            width: 96px;
                             text: Api.detail.start-time;
                             placeholder-text: @tr("HH:MM");
                             accepted => { Api.save-detail(title-edit.text, desc-edit.text, due-edit.text, time-edit.text); }
