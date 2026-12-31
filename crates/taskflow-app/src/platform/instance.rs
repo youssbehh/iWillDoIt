@@ -12,8 +12,17 @@ mod imp {
         s.encode_utf16().chain(std::iter::once(0)).collect()
     }
 
-    const MUTEX: &str = "Local\\iWillDoIt.SingleInstance";
-    const EVENT: &str = "Local\\iWillDoIt.Show";
+    /// Une copie lancée sur un autre dossier de données (`TASKFLOW_HOME`) a ses propres noms,
+    /// pour pouvoir l'essayer pendant que l'application habituelle reste ouverte.
+    fn name(base: &str) -> Vec<u16> {
+        use std::hash::{Hash, Hasher};
+        let suffix = std::env::var_os("TASKFLOW_HOME").map(|home| {
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            home.hash(&mut h);
+            format!(".{:016x}", h.finish())
+        });
+        wide(&format!("Local\\iWillDoIt.{base}{}", suffix.unwrap_or_default()))
+    }
 
     pub struct Guard {
         mutex: HANDLE,
@@ -34,12 +43,12 @@ mod imp {
     /// `Some` si nous sommes la première instance, sinon signale l'instance existante.
     pub fn acquire() -> Option<Guard> {
         unsafe {
-            let mutex = CreateMutexW(std::ptr::null(), 0, wide(MUTEX).as_ptr());
+            let mutex = CreateMutexW(std::ptr::null(), 0, name("SingleInstance").as_ptr());
             if mutex.is_null() {
                 return Some(Guard { mutex, event: std::ptr::null_mut() });
             }
             if GetLastError() == ERROR_ALREADY_EXISTS {
-                let ev = OpenEventW(EVENT_MODIFY_STATE, 0, wide(EVENT).as_ptr());
+                let ev = OpenEventW(EVENT_MODIFY_STATE, 0, name("Show").as_ptr());
                 if !ev.is_null() {
                     SetEvent(ev);
                     CloseHandle(ev);
@@ -47,7 +56,7 @@ mod imp {
                 CloseHandle(mutex);
                 return None;
             }
-            let event = CreateEventW(std::ptr::null(), 0, 0, wide(EVENT).as_ptr());
+            let event = CreateEventW(std::ptr::null(), 0, 0, name("Show").as_ptr());
             Some(Guard { mutex, event })
         }
     }
